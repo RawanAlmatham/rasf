@@ -51,6 +51,9 @@ function collect(target, platform, out) {
   };
   // The file the updater installs, and its signature.
   let updaterFile;
+  // Linux: a deb or rpm install updates from its own kind of package; the
+  // updater looks for linux-x86_64-deb and -rpm first, then for the AppImage.
+  const packages = [];
   if (platform.startsWith('windows')) {
     const setup = only(join(bundle, 'nsis'), (n) => n.endsWith('-setup.exe'));
     updaterFile = put(setup, `Rasf_${version}_x64-setup.exe`);
@@ -69,14 +72,20 @@ function collect(target, platform, out) {
       );
     }
   } else {
-    put(
-      only(join(bundle, 'deb'), (n) => n.endsWith('.deb')),
-      `Rasf_${version}_amd64.deb`,
-    );
-    put(
-      only(join(bundle, 'rpm'), (n) => n.endsWith('.rpm')),
-      `Rasf_${version}_x86_64.rpm`,
-    );
+    packages.push([
+      'deb',
+      put(
+        only(join(bundle, 'deb'), (n) => n.endsWith('.deb')),
+        `Rasf_${version}_amd64.deb`,
+      ),
+    ]);
+    packages.push([
+      'rpm',
+      put(
+        only(join(bundle, 'rpm'), (n) => n.endsWith('.rpm')),
+        `Rasf_${version}_x86_64.rpm`,
+      ),
+    ]);
     updaterFile = put(
       only(join(bundle, 'appimage'), (n) => n.endsWith('.AppImage')),
       `Rasf_${version}_amd64.AppImage`,
@@ -96,7 +105,15 @@ function collect(target, platform, out) {
     console.log('No update signature: a dry run.');
   }
   if (signature) {
-    const part = { platform, file: updaterFile, signature };
+    const also = packages.map(([kind, file]) => ({
+      platform: `${platform}-${kind}`,
+      file,
+      signature: readFileSync(
+        only(join(bundle, kind), (n) => n.endsWith(`.${kind}.sig`)),
+        'utf8',
+      ).trim(),
+    }));
+    const part = { platform, file: updaterFile, signature, also };
     writeFileSync(join(out, `updater-${platform}.json`), JSON.stringify(part, null, 2));
   }
   console.log(readdirSync(out).join('\n'));
@@ -108,13 +125,22 @@ function finish(dir, tag) {
   const platforms = {};
   for (const name of parts) {
     const part = JSON.parse(readFileSync(join(dir, name), 'utf8'));
-    platforms[part.platform] = {
-      signature: part.signature,
-      url: `https://github.com/${REPOSITORY}/releases/download/${tag}/${part.file}`,
-    };
+    for (const entry of [part, ...(part.also ?? [])]) {
+      platforms[entry.platform] = {
+        signature: entry.signature,
+        url: `https://github.com/${REPOSITORY}/releases/download/${tag}/${entry.file}`,
+      };
+    }
     rmSync(join(dir, name));
   }
-  const expected = ['windows-x86_64', 'darwin-aarch64', 'darwin-x86_64', 'linux-x86_64'];
+  const expected = [
+    'windows-x86_64',
+    'darwin-aarch64',
+    'darwin-x86_64',
+    'linux-x86_64',
+    'linux-x86_64-deb',
+    'linux-x86_64-rpm',
+  ];
   const missing = expected.filter((p) => !(p in platforms));
   if (missing.length) throw new Error(`No updater part for ${missing.join(', ')}`);
   const latest = {

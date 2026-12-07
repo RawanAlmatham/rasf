@@ -44,7 +44,7 @@ Nothing changes: one branch per issue, merged into `main` with `--no-ff` and `Cl
    | `SHA256SUMS.txt` | the checksum of every file |
 
 6. **A maintainer opens the draft** (github.com/qunaieer/rasf/releases), reads it, may try a file, and presses **Publish release**. Until then nobody sees it. Leave **Set as a pre-release** unticked, for a beta too: the updater, the README and the user guide follow `releases/latest`, and GitHub leaves a pre-release out of it, so they would find nothing (the site alone reads the list and would still find it).
-7. **Updates.** Every installed copy that allowed it looks at the newest published release at most once every three days and offers to update (D-077).
+7. **Updates.** Every installed copy that allowed it looks at the newest published release at most once every three days and offers to update (D-077). `latest.json` has one entry per system, and on Linux one per kind of install: `linux-x86_64-deb` and `linux-x86_64-rpm` update from their own package, `linux-x86_64` (the AppImage) from the AppImage.
 
 A fix that cannot wait is the same, with the next patch number.
 
