@@ -194,7 +194,7 @@ ol {
   margin-inline-start: var(--edge);
 }
 html[lang='en'] .hero .text {
-  width: min(640px, 100% - 2 * var(--gutter));
+  width: min(640px, 44vw, 100% - 2 * var(--gutter));
 }
 .pill {
   display: inline-flex;
@@ -277,7 +277,6 @@ html[lang='en'] h1 {
   font-size: 15.5px;
 }
 .other a {
-  margin-inline-start: 12px;
   padding-bottom: 2px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.3);
   color: var(--ink);
@@ -291,12 +290,6 @@ html[data-os='mac'] [data-os-is='mac'],
 html[data-os='linux'] [data-os-is='linux'],
 html[data-os='none'] [data-os-is='none'] {
   display: inline;
-}
-html[data-os='windows'] [data-os-not='windows'],
-html[data-os='mac'] [data-os-not='mac'],
-html[data-os='linux'] [data-os-not='linux'],
-html[data-os='none'] .other .label {
-  display: none;
 }
 
 .win {
@@ -434,14 +427,6 @@ html[lang='en'] h2 {
   line-height: 1.25;
   letter-spacing: -1.2px;
 }
-.lead {
-  max-width: 740px;
-  margin: 0 auto;
-  color: var(--muted);
-  font-size: clamp(17px, 1.4vw, 19px);
-  line-height: 1.95;
-  font-weight: 300;
-}
 .glass {
   border-radius: 26px;
   border: 1px solid var(--line);
@@ -449,11 +434,6 @@ html[lang='en'] h2 {
 }
 
 /* The same line, in an ordinary editor and in Rasf. */
-.twice {
-  margin-top: 44px;
-  padding: 14px;
-  text-align: start;
-}
 .row {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
@@ -531,60 +511,84 @@ html[lang='en'] h2 {
   background: var(--teal);
 }
 
-/* The features without a picture: a grid of short cards. */
-.grid {
+/* The features: a tile for each, sized by what it shows. The comparison is the first. */
+.bento {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 16px;
-  margin-top: clamp(40px, 5vw, 64px);
+  margin-top: clamp(36px, 4.4vw, 56px);
 }
-.grid li {
-  position: relative;
-  padding: 26px 26px 28px;
+.tile {
+  grid-column: span 4;
+  padding: 14px 14px 26px;
   transition:
     border-color 0.2s,
     transform 0.2s;
 }
-.grid li:hover {
+.tile:hover {
   border-color: rgba(45, 212, 191, 0.4);
   transform: translateY(-3px);
 }
-.grid .num {
-  display: block;
-  margin-bottom: 6px;
-  background: linear-gradient(95deg, var(--amber), var(--teal));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font: 700 15px/1.6 var(--mono);
+.tile.half {
+  grid-column: span 6;
 }
-.grid h3 {
+.tile.two {
+  grid-column: span 8;
+}
+.tile.wide {
+  grid-column: span 12;
+}
+.tile .say {
+  padding-inline: 12px;
+}
+h3 {
+  font-family: var(--display);
+  font-weight: var(--display-weight);
+}
+.tile h3 {
   margin-bottom: 8px;
   font-size: 21px;
   line-height: 1.55;
 }
-html[lang='en'] .grid h3 {
+html[lang='en'] .tile h3 {
   font-size: 19px;
   line-height: 1.35;
   letter-spacing: -0.3px;
 }
-.grid p {
+.tile p {
   color: var(--muted);
   font-size: 16px;
   font-weight: 300;
   line-height: 1.85;
 }
-
-/* The features, each beside its picture. */
-.zig {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-  gap: clamp(28px, 5vw, 64px);
-  align-items: center;
-  margin-top: clamp(48px, 6vw, 78px);
+.tile.tall .show {
+  min-height: 176px;
 }
-.zig.flip > .say {
+.tile.tall h3,
+.tile.two h3 {
+  font-size: 25px;
+}
+html[lang='en'] :is(.tile.tall, .tile.two) h3 {
+  font-size: 22px;
+}
+/* A tile with its picture beside the words. */
+.tile.across {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  padding: 14px;
+}
+.tile.across .show {
   order: 2;
+  height: 100%;
+  margin: 0;
+}
+.tile.across .show.pic {
+  height: auto;
+}
+.tile.two {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
 }
 .dash {
   display: block;
@@ -594,67 +598,186 @@ html[lang='en'] .grid h3 {
   border-radius: 3px;
   background: linear-gradient(95deg, var(--amber), var(--teal));
 }
-h3 {
-  font-family: var(--display);
-  font-weight: var(--display-weight);
+
+/* The first tile: the same line in an ordinary editor and in Rasf. */
+.tile.first {
+  padding: 30px 30px 14px;
 }
-.zig h3 {
-  margin-bottom: 10px;
-  font-size: clamp(26px, 3vw, 40px);
-  line-height: 1.5;
+.tile.first:hover {
+  transform: none;
 }
-html[lang='en'] .zig h3 {
+.first .head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 56px);
+  align-items: end;
+}
+.first .head p {
+  font-size: clamp(16px, 1.3vw, 18px);
+}
+.tile.first h3,
+.tile.fans h3,
+html[lang='en'] :is(.tile.first, .tile.fans) h3 {
+  margin-bottom: 0;
+  font-size: clamp(22px, 2.35vw, 31px);
+}
+.tile.first h3,
+.tile.fans h3 {
+  line-height: 1.6;
+}
+html[lang='en'] :is(.tile.first, .tile.fans) h3 {
   line-height: 1.25;
   letter-spacing: -0.8px;
 }
-.zig p {
-  color: var(--muted);
-  font-size: clamp(17px, 1.4vw, 19px);
-  line-height: 1.95;
-  font-weight: 300;
+.tile.first .twice {
+  margin: 22px -16px 0;
 }
-.frame {
+
+/* The last tile: the themes. */
+.tile.fans {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  padding: 30px;
+}
+.tile.fans h3 {
+  margin-bottom: 10px;
+}
+.tile.fans p {
+  font-size: 17px;
+}
+
+/* A small picture of a feature. */
+.show {
   position: relative;
-  padding: 12px;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: 0 40px 110px rgba(0, 0, 0, 0.5);
-}
-.frame::before {
-  content: '';
-  position: absolute;
-  inset: 10% 8% -6%;
-  z-index: -1;
-  filter: blur(60px);
-  background: linear-gradient(95deg, rgba(245, 199, 107, 0.3), rgba(45, 212, 191, 0.34));
-}
-.big {
-  padding: clamp(26px, 4vw, 44px) clamp(18px, 3vw, 40px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 128px;
+  margin-bottom: 20px;
+  padding: 16px;
+  overflow: hidden;
   border-radius: 16px;
-  background: rgba(6, 22, 27, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background:
+    radial-gradient(120% 90% at 50% 120%, rgba(45, 212, 191, 0.2), transparent 70%),
+    rgba(6, 22, 27, 0.62);
 }
+.show .crop {
+  width: 100%;
+  border-radius: 10px;
+}
+.show.bar .crop {
+  width: min(100%, 262px);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 16px 44px rgba(0, 0, 0, 0.55);
+}
+.show.pic {
+  padding: 0;
+  border: 0;
+}
+.show.pic .crop {
+  border-radius: 0;
+}
+.show code {
+  direction: ltr;
+  white-space: nowrap;
+  font: 400 15.5px/2.2 var(--mono);
+}
+.show .k {
+  color: var(--teal-soft);
+}
+.show mark {
+  padding: 6px 0;
+  background: rgba(45, 212, 191, 0.32);
+  color: inherit;
+}
+.show.find {
+  flex-direction: column;
+  gap: 8px;
+  font-size: 17px;
+  line-height: 1.8;
+}
+.show.find mark {
+  padding: 4px 3px;
+  border-radius: 5px;
+  background: rgba(245, 199, 107, 0.3);
+}
+.find .box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 180px;
+  padding: 1px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 15.5px;
+}
+.find .box::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+}
+/* A warning as the app shows it: the mark under the character, what is wrong, and the fix. */
+.show.warn {
+  flex-direction: column;
+  gap: 6px;
+}
+.show.warn u {
+  padding-inline: 3px;
+  text-decoration: underline wavy #f08a6a;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 7px;
+}
+.tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 5px 4px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(240, 138, 106, 0.35);
+  background: rgba(240, 138, 106, 0.1);
+  color: #f3c3b3;
+  font-size: 13px;
+  line-height: 1.7;
+}
+[dir='rtl'] .tip {
+  padding: 4px 12px 4px 5px;
+}
+.tip b {
+  padding: 0 11px;
+  border-radius: 7px;
+  background: var(--teal);
+  color: #04211d;
+  font-weight: 600;
+}
+
+/* The marks an editor could add, crossed out. */
 .marks {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .zero {
-  margin-inline-end: 8px;
+  flex-basis: 100%;
+  margin-bottom: 2px;
   color: #fbe9bd;
-  font-size: 16.5px;
+  font-size: 14.5px;
   font-weight: 500;
+  text-align: center;
 }
 .mark {
   cursor: help;
-  padding: 2px 12px;
+  padding: 0 10px;
   border-radius: 8px;
   border: 1px solid rgba(232, 120, 90, 0.3);
   background: rgba(232, 120, 90, 0.12);
   color: #e8b9a8;
-  font: 500 14px/2 var(--mono);
+  font: 500 13px/2 var(--mono);
   text-decoration: line-through;
   text-decoration-thickness: 2px;
 }
@@ -724,6 +847,10 @@ html[lang='en'] .zig h3 {
 .os b {
   display: block;
   font: 600 30px/1.4 var(--latin);
+}
+/* The Latin serif has no Arabic letters: the Arabic names are in the display face. */
+html[lang='ar'] .os b {
+  font: 700 26px/1.62 var(--display);
 }
 .os > span {
   display: block;
@@ -1111,6 +1238,19 @@ html[lang='en'] .sheet h1 {
   .float {
     display: none;
   }
+  /* Here the words lie over the glows: a faint tint only, so that the ground stays dark behind them. */
+  .glow {
+    opacity: 0.14;
+  }
+  /* The two tiles of half a row: the picture above the words. */
+  .tile.half.across {
+    display: block;
+    padding: 14px 14px 26px;
+  }
+  .tile.half.across .show {
+    height: auto;
+    margin-bottom: 20px;
+  }
 }
 @media (max-width: 899px) {
   .top {
@@ -1120,23 +1260,38 @@ html[lang='en'] .sheet h1 {
   .logo {
     font-size: 19px;
   }
-  .zig,
-  .reader {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .zig.flip > .say {
-    order: 0;
-  }
+  .reader,
   .systems,
-  .trio {
+  .trio,
+  .first .head,
+  .tile.fans {
     grid-template-columns: minmax(0, 1fr);
   }
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* One tile to a row, the picture above the words. */
+  .tile,
+  .tile.half,
+  .tile.two {
+    grid-column: span 12;
   }
-  /* On a narrow screen the glows sit right behind the headline: quieter there. */
-  .glow {
-    opacity: 0.4;
+  .tile.two {
+    display: block;
+    padding: 14px 14px 26px;
+  }
+  .tile.two .show {
+    margin-bottom: 20px;
+  }
+  .tile.tall .show {
+    min-height: 128px;
+  }
+  .tile.first,
+  .tile.fans {
+    padding: 22px 18px 14px;
+  }
+  .tile.first .twice {
+    margin-inline: -8px;
+  }
+  .tile.fans {
+    padding-bottom: 26px;
   }
   .row {
     grid-template-columns: minmax(0, 1fr);
@@ -1160,9 +1315,6 @@ html[lang='en'] .sheet h1 {
 @media (max-width: 599px) {
   .top .get {
     display: none;
-  }
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
   }
   .top {
     padding-inline-end: 18px;

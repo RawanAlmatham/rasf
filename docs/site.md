@@ -31,7 +31,7 @@ npm run site:serve    builds, and serves it at http://localhost:4321 (rebuilt wh
 
 ## Downloads
 
-Every download link is written as the page of the newest release (`…/releases/latest`). When the page opens, `site.js` asks the releases API for the newest published release and points each link at its file, found by how the file name ends (`_x64-setup.exe`, `_aarch64.dmg` and so on, the names of [releasing.md](releasing.md)). If the answer does not come, the links stay as they were. So nothing in the site names a version, and a new release needs no change here.
+Every download link is written as the page of the releases (`…/releases`, newest first). When the page opens, `site.js` asks the releases API for the newest published release (the first of the list, so that a release marked as a pre-release is found too; `releases/latest` leaves those out) and points each link at its file, found by how the file name ends (`_x64-setup.exe`, `_aarch64.dmg` and so on, the names of [releasing.md](releasing.md)). If the answer does not come, the links stay as they were. So nothing in the site names a version, and a new release needs no change here.
 
 The download that stands out is the one of the visitor's system, found in the browser before the page is drawn (`data-os` on `<html>`). On a phone, none stands out.
 

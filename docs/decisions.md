@@ -1305,7 +1305,7 @@ The slogan of D-074, «لترصف السطور رصفاً», is changed to **«�
 
 The landing page was chosen from pictures, in four rounds: first three different designs, then three in the direction of the night design, then three layouts of the one called «شفق» ("aurora"), then the same page in three other typefaces.
 
-- **The design:** the first layout of the third round. A dark page; the headline is the slogan beside the app's window, tilted, with two small cards floating over it; a tilted band of the formats; then "why", the features each beside its picture, the downloads, and three small cards for the guide, open source and About.
+- **The design:** the first layout of the third round. A dark page; the headline is the slogan beside the app's window, tilted, with two small cards floating over it; a tilted band of the formats; then "why", the features each beside its picture, the downloads, and three small cards for the guide, open source and About. (The "why" part and the layout of the features are superseded by D-085.)
 - **Colours:** those of the identity only: teal `#2dd4bf`, amber `#f5c76b`, navy `#0b2027`. No other accent.
 - **Typefaces:** the original pair stays, Noto Kufi Arabic for headings and Readex Pro for text (Alexandria, Zain and El Messiri were compared, and the original kept). The fonts are served by the site itself; it calls no font service.
 - **The window shown** is from the light theme. The three small themes are Paper, Khuzama and Sadu, light, under the words «تصاميم واجهة مستوحاة من ألوان السعودية», with the names of all five.
@@ -1363,6 +1363,17 @@ Changes D-076: a release no longer carries `Rasf_<v>_x64_portable.zip`. The site
 - **The site describes Rasf as a text editor** that respects Arabic: any text file opens (unknown endings as plain text), and JSON, XML, YAML and Markdown are the formats it knows best.
 
 **Why:** the first version keeps to one Windows download; a portable copy can come back later without a change to the app.
+
+## D-085 The features of the landing page: one tile each, the comparison first
+
+Supersedes, in D-081, the separate "why" part and the features "each beside its picture". Three layouts were drawn from the built page (nine cards of one size; tiles of different sizes; one line for each feature), and the tiles were chosen.
+
+- **The comparison is a feature.** The same line in an ordinary editor and in Rasf is the first tile of the features, across the whole width, under the words that were the heading of "why". The menu entry "Why Rasf" jumps to it.
+- **One tile for each feature,** with a small picture: a piece of the real window where there is one (the switches of the strip, the Fields view, the hidden characters), and otherwise the feature drawn in a line of text (a selection in one piece, a search that finds a word with its diacritics, a line the format rejects and the same line after the fix).
+- **Size follows what a tile shows, not a ranking kept apart from the list.** Selection and the keyboard, the two that matter most in daily editing, take half a row each; the Fields view takes two thirds because its picture needs the room; the two features about hidden characters share one row and are no larger than the others. Before, those two each took a full row with a large picture while selection and the keyboard were small cards.
+- **The themes** close the section, in a tile across the whole width.
+- **Narrower screens:** under 1100 pixels the two tiles of the last row put the picture above the words; under 900 pixels there is one tile to a row.
+- **The other systems under the main button** are a phrase ("macOS and Linux"), not names side by side, and the Arabic names of the systems in the downloads are in the display face (the Latin serif has no Arabic letters, so the browser was drawing them in a fallback face).
 
 ## Milestones
 

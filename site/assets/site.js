@@ -1,7 +1,8 @@
 // The site's one script: the download links follow the newest published release.
-// Without it, or when the answer does not come, every link opens the page of the newest release.
+// Without it, or when the answer does not come, every link opens the page of the releases.
 (() => {
-  const RELEASE = 'https://api.github.com/repos/qunaieer/rasf/releases/latest';
+  // The list, newest first, and not "latest": that one leaves out a release marked as a pre-release.
+  const RELEASES = 'https://api.github.com/repos/qunaieer/rasf/releases?per_page=1';
   /** How the file of each download ends (docs/releasing.md). */
   const ENDS = {
     setup: '_x64-setup.exe',
@@ -15,9 +16,10 @@
   const links = document.querySelectorAll('a[data-asset]');
   if (links.length === 0) return;
 
-  fetch(RELEASE, { headers: { Accept: 'application/vnd.github+json' } })
+  fetch(RELEASES, { headers: { Accept: 'application/vnd.github+json' } })
     .then((answer) => (answer.ok ? answer.json() : undefined))
-    .then((release) => {
+    .then((list) => {
+      const release = Array.isArray(list) ? list[0] : undefined;
       if (!release || !Array.isArray(release.assets)) return;
       const file = (key) =>
         release.assets.find(

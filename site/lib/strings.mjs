@@ -58,6 +58,7 @@ export const STRINGS = {
       none: 'التحميل',
     },
     others: 'أنظمة أخرى:',
+    and: (names) => names.join(' و'),
     window: 'نافذة رصف وفيها ملف JSON: الصيغة من اليسار، وكل نص عربي من اليمين',
     float: {
       side: 'اتجاه كل سطر: يسار، تلقائي، يمين',
@@ -110,6 +111,8 @@ export const STRINGS = {
         text: 'في عرض الحقول تصبح كل قيمة مربعاً تكتب فيه، فيسهل تعديل القيم العربية، وتبقى الأقواس والفواصل وعلامات الاقتباس بعيدة عن يدك.',
         alt: 'عرض الحقول في ملف JSON: كل قيمة في مربع',
       },
+      // The small picture of a warning: what is there, and what the format expects.
+      warn: { message: 'فاصلة عربية «،» والمتوقع «,»', fix: 'إصلاح' },
       same: {
         title: 'لا يغيّر في ملفك شيئاً',
         text: 'بعض المحررات تضيف علامات اتجاه خفية لتجميل العرض، فتتغير القيم ويتعطل ما يقرأ الملف. رصف يضبط الاتجاه على الشاشة فقط، وما تحفظه دون تعديل يطابق الأصل بايتاً ببايت.',
@@ -163,8 +166,8 @@ export const STRINGS = {
     cards: {
       guide: {
         label: 'الدليل',
-        title: 'من التثبيت إلى آخر اختصار، في عشر دقائق.',
-        text: 'لكل ميزة: المشكلة ثم الحل، بصور من التطبيق.',
+        title: 'دليل استخدام رصف',
+        text: 'جولة سريعة في التطبيق.',
         link: 'اقرأ الدليل',
       },
       source: {
@@ -218,6 +221,7 @@ export const STRINGS = {
       none: 'Download',
     },
     others: 'Other systems:',
+    and: (names) => [names.slice(0, -1).join(', '), names.at(-1)].join(' and '),
     window:
       'The Rasf window with an XML file: the syntax reads from the left, each Arabic text from the right',
     float: {
@@ -271,6 +275,7 @@ export const STRINGS = {
         text: 'In the Fields view every value becomes a box you type in, so Arabic values are easy to edit, and brackets, commas and quotes stay out of your way.',
         alt: 'The Fields view in a YAML file: every value in a box',
       },
+      warn: { message: 'Arabic comma “،” where “,” is expected', fix: 'Fix' },
       same: {
         title: 'It changes nothing in your file',
         text: 'Some editors add hidden direction marks to make the display look right, which changes the values and breaks whatever reads the file. Rasf sets direction on the screen only, and a file saved without edits is the original, byte for byte.',
@@ -330,8 +335,8 @@ export const STRINGS = {
     cards: {
       guide: {
         label: 'Guide',
-        title: 'From installing to the last shortcut, in ten minutes.',
-        text: 'For every feature: the problem, then the answer, with pictures of the app.',
+        title: 'The Rasf user guide',
+        text: 'A quick tour of the app.',
         link: 'Read the guide',
       },
       source: {

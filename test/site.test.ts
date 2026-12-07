@@ -4,7 +4,7 @@ import { posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { files } from '../site/build.mjs';
 import { markdown, slug } from '../site/lib/markdown.mjs';
-import { SLOGAN } from '../site/lib/strings.mjs';
+import { SLOGAN, STRINGS } from '../site/lib/strings.mjs';
 
 const all = new Map<string, string>(files() as [string, string][]);
 const page = (path: string): string => {
@@ -89,15 +89,42 @@ describe('the pages of the site', () => {
       const wanted = attributes(page(path), 'data-asset');
       expect(wanted.length).toBeGreaterThanOrEqual(6);
       for (const key of wanted) expect(known.has(key), `${path}: ${key}`).toBe(true);
-      // Before the script answers, and without it, a download opens the newest release.
+      // Before the script answers, and without it, a download opens the releases, newest first.
       expect(page(path)).toContain(
-        'data-asset="setup" href="https://github.com/qunaieer/rasf/releases/latest"',
+        'data-asset="setup" href="https://github.com/qunaieer/rasf/releases"',
       );
+    }
+  });
+
+  it('shows the comparison as the first feature, and a tile for every feature (D-085)', () => {
+    for (const lang of ['ar', 'en'] as const) {
+      const html = page(lang === 'ar' ? 'index.html' : 'en/index.html');
+      const section =
+        /<section class="part" id="features">([\s\S]*?)<\/section>/.exec(html)?.[1] ?? '';
+      const tiles = [...section.matchAll(/<li class="glass tile[^"]*"[^>]*>/g)].map((m) => m[0]);
+      // The comparison, six from the list, the Fields view, the two about hidden characters, the themes.
+      expect(tiles).toHaveLength(11);
+      expect(tiles[0]).toContain('id="why"');
+      const features = STRINGS[lang].features;
+      const titles = [
+        ...features.list.map((item) => item.title),
+        features.fields.title,
+        features.same.title,
+        features.marks.title,
+        features.themes.title,
+      ];
+      // The order of the wording is the order on the page.
+      const places = titles.map((title) => section.indexOf(`<h3>${title}</h3>`));
+      expect(places.every((place) => place > 0)).toBe(true);
+      expect([...places].sort((a, b) => a - b)).toEqual(places);
     }
   });
 
   it('the file names the script looks for are the ones of docs/releasing.md', () => {
     const script = page('assets/site.js');
+    // A release marked as a pre-release must be found too: "latest" leaves those out.
+    expect(script).not.toContain('releases/latest');
+    expect(page('index.html')).not.toContain('releases/latest');
     const releasing = readFileSync('docs/releasing.md', 'utf8');
     for (const [, end] of script.matchAll(/^\s+\w+: '([^']+)',$/gm))
       expect(releasing, end).toContain(end);
@@ -110,7 +137,6 @@ describe('the pages of the site', () => {
       for (const os of ['windows', 'mac', 'linux']) {
         expect(html).toContain(`class="os" data-os="${os}"`);
         expect(html).toContain(`data-os-is="${os}"`);
-        expect(html).toContain(`data-os-not="${os}"`);
       }
     }
   });
