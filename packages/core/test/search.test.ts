@@ -153,6 +153,21 @@ describe('replace', () => {
       'example.com / ahmed / example.com / ahmed@example.com / $',
     );
     expect(replacementFor(text, match, '$2', false)).toBe('$2');
+    // A name that is not a group's stays as typed.
+    expect(replacementFor(text, match, '$<nope> $<si<te>', true)).toBe('$<nope> $<si<te>');
+  });
+
+  it('a long replacement with many "$<" and no ">" is read once', () => {
+    const text = 'ahmed@example.com';
+    const result = search(text, '(\\w+)@', { regex: true });
+    if ('error' in result) throw new Error(result.error);
+    const match = result.matches[0];
+    if (!match) throw new Error('no match');
+    const replacement = `$<${'$<='.repeat(300_000)}`;
+    const start = performance.now();
+    expect(replacementFor(text, match, replacement, true)).toBe(replacement);
+    // Room for a CI runner; the square of this size takes minutes.
+    expect(performance.now() - start).toBeLessThan(2000);
   });
 
   it('groups map back to the original text, marks included', () => {

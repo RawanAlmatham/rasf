@@ -36,9 +36,11 @@ export type Side = 'left' | 'right';
 export const ORDER_SCAN_LIMIT = 4096;
 
 // What stands for something else and is not a word of the sentence:
-// {{count}}, {name}, ${value}, %d, %1$s, %@.
+// {{count}}, {name}, ${value}, %d, %1$s, %@. Each part has a top length: a
+// real placeholder is short, and with no limit a "%" before a long row of
+// digits was read again for every way of splitting the row.
 const PLACEHOLDER =
-  /\$?\{\{?[A-Za-z0-9_.$#:,-]{1,60}\}?\}|%(?:[0-9]+\$)?[-+0#]*[0-9]*(?:\.[0-9]+)?(?:l{0,2}[sdifuxXcegEG]|@)(?![\p{L}\p{N}])/gu;
+  /\$?\{\{?[A-Za-z0-9_.$#:,-]{1,60}\}?\}|%(?:[0-9]{1,3}\$)?[-+0#]{0,4}[0-9]{0,4}(?:\.[0-9]{1,4})?(?:l{0,2}[sdifuxXcegEG]|@)(?![\p{L}\p{N}])/gu;
 
 const LETTER = /\p{L}/gu;
 const WORD = /\S+/g;

@@ -522,6 +522,28 @@ describe('very long lines', () => {
     ]);
   });
 
+  it('a long row after the start of a placeholder, a root or an e-mail address', () => {
+    const spans = (text: string) => technicalSpans(text).map((s) => text.slice(s.from, s.to));
+    // A placeholder is short: "%" and a long row of digits or flags is not one.
+    expect(quickly(() => spans(`${AR} %${'0'.repeat(LONG)}`))).toEqual([]);
+    expect(quickly(() => spans(`${AR} %1$${'-'.repeat(LONG)}`))).toEqual([]);
+    expect(quickly(() => spans(`${AR} ${'%0'.repeat(LONG / 2)}`))).toEqual([]);
+    expect(spans(`${AR} %1$s %-5d %08.3f %ld %@ {{count}}`)).toEqual([
+      '%1$s',
+      '%-5d',
+      '%08.3f',
+      '%ld',
+      '%@',
+      '{{count}}',
+    ]);
+    // A slash after white space and a long name with no slash after it: not a path.
+    expect(quickly(() => spans(`${AR} /${'!'.repeat(LONG)}`))).toEqual([]);
+    expect(quickly(() => spans(`${AR} ${' /!!!!'.repeat(MANY)}`))).toEqual([]);
+    // An "@" and a long name with no dot in it: not an e-mail address.
+    expect(quickly(() => spans(`${AR} a@${'-'.repeat(LONG)}`))).toEqual([]);
+    expect(quickly(() => spans(`${AR} ${'a@-'.repeat(MANY)}`))).toEqual([]);
+  });
+
   it('thousands of escapes that touch each other through letters are one unit', () => {
     const piece = `${AR} ${'ab\\n'.repeat(MANY)}`;
     const inline = Array.from({ length: MANY }, (_, i) => ({

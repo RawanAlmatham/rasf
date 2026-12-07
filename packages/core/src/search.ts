@@ -232,7 +232,9 @@ export function replacementFor(
   const slice = (range: TextRange | undefined): string =>
     range ? text.slice(range.from, range.to) : '';
   return replacement.replace(
-    /\$(\$|&|<([^>]*)>|(\d{1,2}))/g,
+    // A group's name has no "<" in it: reading up to the next "<" keeps a row
+    // of "$<" with no ">" from being read to its end once for each "$<".
+    /\$(\$|&|<([^<>]*)>|(\d{1,2}))/g,
     (whole, what: string, name?: string, digits?: string) => {
       if (what === '$') return '$';
       if (what === '&') return slice(match);
