@@ -622,7 +622,9 @@ test.describe('the settings page', () => {
     await expect(page.locator('#set-section-help')).toHaveAttribute('aria-current', 'true');
     // One line that says what Rasf is, then short cards in three groups: each
     // with a sign, what it is about, and a shortcut where there is one.
-    await expect(page.locator('#set-help .help-intro')).toContainText('Rasf makes Arabic text');
+    await expect(page.locator('#set-help .help-intro')).toContainText(
+      'Rasf is a text editor that respects how Arabic works',
+    );
     await expect(page.locator('#set-help .help-group')).toHaveText(['Reading', 'Writing', 'Tools']);
     const cards = page.locator('#set-help .help-card');
     await expect(cards).toHaveCount(14);
