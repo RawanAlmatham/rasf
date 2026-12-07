@@ -88,7 +88,7 @@ A build without the public key (any local build, `npm run desktop:dev`) has no u
 
 ## Code signing
 
-Not yet (D-078): the installers are not signed, so Windows shows "Windows protected your PC" the first time and macOS asks the user to allow the app. The user guide explains both, and how to check a file against `SHA256SUMS.txt`. A maintainer may apply to SignPath Foundation for free signing of the Windows builds.
+Not yet (D-078): the installers are not signed, so Windows shows "Windows protected your PC" the first time and macOS asks the user to allow the app. The macOS bundle is signed ad hoc (`signingIdentity: "-"` in `tauri.conf.json`, no certificate): without a valid signature, macOS on Apple silicon calls a downloaded app "damaged" and offers no way to open it. The Desktop and Release workflows check that signature on every macOS build. The user guide explains both, and how to check a file against `SHA256SUMS.txt`. A maintainer may apply to SignPath Foundation for free signing of the Windows builds.
 
 ## Licences
 

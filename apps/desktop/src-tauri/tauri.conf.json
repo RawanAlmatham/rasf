@@ -20,6 +20,9 @@
     "targets": ["nsis", "app", "dmg", "deb", "rpm", "appimage"],
     "category": "DeveloperTool",
     "shortDescription": "A text editor that respects how Arabic works",
+    "macOS": {
+      "signingIdentity": "-"
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",

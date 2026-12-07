@@ -72,6 +72,13 @@ jobs:
       - name: Build the app and installer
         run: npm run app:build -w @rasf/desktop -- --bundles ${{ runner.os == 'Windows' && 'nsis' || runner.os == 'Linux' && 'deb,appimage' || 'app,dmg' }}
 
+      # Without a valid signature, macOS calls a downloaded app damaged (D-078).
+      - name: Check the signature (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          codesign --verify --deep --strict --verbose=2 apps/desktop/src-tauri/target/release/bundle/macos/Rasf.app
+          codesign --display --verbose=2 apps/desktop/src-tauri/target/release/bundle/macos/Rasf.app
+
       - name: Screenshots and start time (Linux)
         if: runner.os == 'Linux'
         env:

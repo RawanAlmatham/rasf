@@ -1283,6 +1283,8 @@ The facts gathered (prices at the time of the decision):
 
 **Decided:** the first releases ship unsigned. The user guide shows the warnings and how to check a download against `SHA256SUMS.txt`. After the repository is public, the project applies to SignPath Foundation for the Windows builds. macOS stays unsigned for now. Updates are signed in any case, with their own key (D-077).
 
+**The macOS bundle is signed ad hoc** (added after the first releases): a signature with no certificate, so the bundle's signature is valid. Without it, macOS on Apple silicon said a downloaded Rasf "is damaged and can't be opened", with no Open Anyway in Privacy & Security. Ad hoc signing does not remove the warning; only the Apple Developer Program does.
+
 **Why:** no cost before there are users; the free programme needs a public repository.
 
 **What users see,** described in the user guide ([guide](guide/), "If a warning appears"): on Windows, SmartScreen's "Windows protected your PC" with More info and Run anyway; on macOS, the app cannot be opened until it is allowed in System Settings > Privacy & Security. Starting a downloaded copy from a command line shows Windows' older "Open File - Security Warning" with "Unknown Publisher". Windows did not show SmartScreen for a copy only marked as downloaded on a development machine, so its picture is taken from the first draft release downloaded from GitHub.

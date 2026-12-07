@@ -39,6 +39,7 @@ Rasf is in beta and not yet signed with a certificate, so the system warns you t
 
 - **Windows:** "Windows protected your PC". Choose **More info**, then **Run anyway**.
 - **macOS:** it says the app cannot be opened. Open **System Settings > Privacy & Security**, scroll to the message about Rasf, and choose **Open Anyway**.
+  - If it says instead that Rasf "is damaged and can't be opened", the file is fine: macOS says this about some apps downloaded from the internet. Drag Rasf to Applications, open Terminal and run `xattr -cr /Applications/Rasf.app` once, then open Rasf again. The command removes the mark "downloaded from the internet" from Rasf only.
 
 ### Checking a download
 
