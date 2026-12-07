@@ -703,8 +703,25 @@ pub fn run() {
             open_from_outside(app.handle(), file_arguments(std::env::args(), &cwd));
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running the Rasf desktop app");
+        .build(tauri::generate_context!())
+        .expect("error while starting the Rasf desktop app")
+        .run(|_app, _event| {
+            // macOS hands files opened from Finder or dropped on the Dock icon
+            // to the running app as an event, not as start arguments.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Opened { urls } = _event {
+                let files = urls
+                    .into_iter()
+                    .filter_map(|url| url.to_file_path().ok())
+                    .filter(|path| path.is_file())
+                    .collect();
+                open_from_outside(_app, files);
+                if let Some(window) = _app.get_webview_window("main") {
+                    let _ = window.unminimize();
+                    let _ = window.set_focus();
+                }
+            }
+        });
 }
 
 #[cfg(test)]
