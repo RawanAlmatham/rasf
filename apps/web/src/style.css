@@ -158,6 +158,12 @@ kbd {
   user-select: none;
 }
 
+/* macOS: the system draws its three window buttons over the strip's left end,
+   whatever the language (D-087). That corner is kept free. */
+.strip.system-buttons {
+  padding-left: 78px;
+}
+
 .brand {
   display: grid;
   place-items: center;

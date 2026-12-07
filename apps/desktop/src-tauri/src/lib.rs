@@ -670,10 +670,17 @@ pub fn run() {
             }
             // On Windows the page's own strip is the title bar (docs/design.md):
             // no system frame, and the page draws the window
-            // buttons. The edges still resize and the shadow stays. macOS and
-            // Linux keep their system frame until they are reviewed.
+            // buttons. The edges still resize and the shadow stays.
             #[cfg(target_os = "windows")]
             let window = window.decorations(false).shadow(true);
+            // On macOS too (D-087): the title bar is hidden and the system's
+            // three buttons sit over the left end of the strip, at its middle
+            // height (the strip is 46 pixels high). Linux keeps its frame.
+            #[cfg(target_os = "macos")]
+            let window = window
+                .title_bar_style(tauri::TitleBarStyle::Overlay)
+                .hidden_title(true)
+                .traffic_light_position(tauri::LogicalPosition::new(18.0, 16.0));
             let window = window.build()?;
             restore_window(&window, &place);
             window.show()?;

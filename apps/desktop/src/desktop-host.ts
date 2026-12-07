@@ -83,6 +83,9 @@ export class DesktopHost implements Host {
    * bar and draws these three buttons. Closing goes through the
    * same question about unsaved changes as any other way of closing.
    */
+  /** macOS: the system's three buttons sit over the strip's left end (D-087). */
+  readonly systemButtonsOnStrip = /Mac/.test(navigator.platform);
+
   readonly windowControls = /Windows/.test(navigator.userAgent)
     ? {
         minimize: (): void => void getCurrentWindow().minimize(),

@@ -103,6 +103,11 @@ export interface PageHost extends Host {
   /** Present when the page must draw the window buttons itself. */
   readonly windowControls?: WindowControls;
   /**
+   * True when the system draws its window buttons over the left end of the
+   * strip (macOS, D-087): the strip keeps that corner free.
+   */
+  readonly systemButtonsOnStrip?: boolean;
+  /**
    * Present when the host keeps the settings text itself (the desktop app: a
    * file in the per-user folder, decision D-024). Without it the page keeps
    * the text in the browser's storage.
@@ -478,7 +483,11 @@ export class App {
     // window buttons on the other. The window is dragged by what is between.
     this.#strip = h(
       'header',
-      { class: 'strip', id: 'strip', 'data-tauri-drag-region': true },
+      {
+        class: host.systemButtonsOnStrip ? 'strip system-buttons' : 'strip',
+        id: 'strip',
+        'data-tauri-drag-region': true,
+      },
       this.#brand,
       this.#tools,
       h('div', { class: 'grow', 'data-tauri-drag-region': true }),

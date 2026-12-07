@@ -90,6 +90,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-084 | Version 1 publishes no portable zip | Agreed |
 | D-085 | The features of the landing page: one tile each, the comparison first | Agreed |
 | D-086 | The site counts visits without cookies, and is published on every change | Agreed |
+| D-087 | On macOS too the strip is the title bar | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -505,7 +506,7 @@ Tested on Windows and Chromium only so far (D-028).
 
 Chosen from pictures of the options. The design guide ([design.md](design.md)) holds the result.
 
-- **One strip, which is also the title bar.** After the hand review that ended M1, the top of the window became one row, "like in VS Code", instead of a Windows title bar above Rasf's own strip. On Windows the window has no system frame; the page draws the three window buttons, and the strip is what the window is dragged by. Known cost: the Windows menu that appears when the pointer rests on the maximise button is lost (Win + arrow keys still arrange the window). macOS and Linux keep their system frame until those windows are reviewed.
+- **One strip, which is also the title bar.** After the hand review that ended M1, the top of the window became one row, "like in VS Code", instead of a Windows title bar above Rasf's own strip. On Windows the window has no system frame; the page draws the three window buttons, and the strip is what the window is dragged by. Known cost: the Windows menu that appears when the pointer rests on the maximise button is lost (Win + arrow keys still arrange the window). macOS and Linux keep their system frame until those windows are reviewed (macOS: changed by D-087).
 - **Other actions: both a small menu and a command box.** The "…" tool opens a short menu; Ctrl+Shift+P opens a box that lists every action with its shortcut and finds one from a few letters in English or Arabic. One list of commands feeds the menu, the box, the keyboard and the shortcut page.
 - **Files open in tabs,** one editor each. A tab shows the file's name, a dot when it has unsaved changes, and says its format in its tooltip and to a screen reader (the format is also the first word of the status bar). Closing a file with unsaved changes asks: Save, Don't save, Cancel. The window counts as unsaved, for its title and for the warning before closing, while any file is. The direction switch belongs to the file in front; a new file starts in the mode chosen in Settings.
 - **The status bar** shows the format, the encoding and the line endings (the last two open their conversion actions, D-029), the direction mode, and line and column. "Unsaved", the note about hidden direction characters (D-016) and the count of flags (D-029) appear only when true. It also shows **the keyboard language**: a sign, Arabic or English, learned from the last letter typed, because a page cannot ask the system. Reading it from Windows before any key is typed is work for the desktop side (D-039).
@@ -1388,6 +1389,16 @@ Changes D-081 ("no tracking"): the site may load a visit counter. The app itself
 - **The Site workflow publishes on every push to `main`** that changes the site or the guide.
 
 **Why:** knowing how people find the site and which downloads they choose helps decide what to improve, and a cookieless counter keeps the promise that Rasf respects its users.
+
+## D-087 On macOS too the strip is the title bar
+
+Changes D-035 for macOS, after the first review of the macOS window: the system title bar above the strip made the top two rows.
+
+- **The title bar is hidden** (`TitleBarStyle::Overlay`, the title hidden). The system's three buttons stay, drawn by macOS over the left end of the strip at its middle height, and keep their own behaviour (full screen, the window menu).
+- **The strip keeps that corner free** whatever the language: 78 pixels at its left end. The window is dragged by the strip, as on Windows.
+- **Linux keeps its system frame** for now.
+
+**Why:** the window should look the same on Windows and macOS: one row at the top, the file given the room.
 
 ## Milestones
 
