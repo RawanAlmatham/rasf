@@ -1,6 +1,6 @@
 # Builds the Linux installers (deb, rpm, AppImage) on Ubuntu 22.04, the same
 # system as the Release workflow, from a Windows (or any) machine with Docker.
-# Used while GitHub Actions are off (decision D-079); see docs/releasing.md.
+# Builds the Linux installers on one machine, without GitHub Actions; see docs/releasing.md.
 #
 #   docker build -t rasf-linux-build apps/desktop/scripts/linux
 #   bash apps/desktop/scripts/linux/build.sh <output folder>

@@ -27,7 +27,7 @@ npm run site:serve    builds, and serves it at http://localhost:4321 (rebuilt wh
 
 - **The guide page** is made from `docs/guide/ar.md` and `en.md` at build time. Edit the guide there; the site follows. Its own list of contents and its link to the other language are left out, because the page has them at the side and in the bar.
 - **The window pictures** are in `site/img`: captures of the real Windows window, shown whole or in part. To change one, build the app (`npm run desktop:build`), take the window pictures again with `bash apps/desktop/scripts/ci-screenshots.sh tmp/window`, and copy the new picture of the same name from `tmp/window` into `site/img`. The parts are given in the picture's own pixels in `PICTURES` in `pages.mjs`.
-- **The fonts** are copied from the `@fontsource` packages the app already uses. The site calls no outside service for fonts, and has no tracking and no cookies.
+- **The fonts** are copied from the `@fontsource` packages the app already uses. The site calls no outside service for fonts, and sets no cookies.
 
 ## Downloads
 
@@ -39,4 +39,17 @@ While there is no published release the API answers 404, and the links open the 
 
 ## Publishing
 
-To publish, turn on GitHub Pages with "GitHub Actions" as the source and start the **Site** workflow by hand (`.github/workflows/site.yml`); its header says how to make it run on every change. The project's domain name is not written anywhere in the site: all links inside it are relative, so it works under any address.
+GitHub Pages publishes the site, with "GitHub Actions" as the source: the **Site** workflow (`.github/workflows/site.yml`) runs on every push to `main` that changes the site or the guide, and can be started by hand. The project's domain name is not written anywhere in the site: all links inside it are relative, so it works under any address. The domain is set in the repository's Pages settings only.
+
+## Search engines and the visit counter (D-086)
+
+Two repository variables (Settings > Secrets and variables > Actions > Variables) are read when the site is built:
+
+| Variable | Gives |
+|---|---|
+| `RASF_SITE_URL` | The site's address (`https://…/`): `sitemap.xml`, and its line in `robots.txt` |
+| `RASF_ANALYTICS` | The Umami website id: each page loads Umami's counter, which sets no cookies and respects Do Not Track |
+
+Without them the site is the same, with no counter and no sitemap; a local build counts nothing. The links counted as events are marked `data-umami-event` in `pages.mjs`: `download` (with the file), `guide`, `repository`, `language`, `author`.
+
+A link shared where the visitor's browser sends no referrer (messaging apps such as WhatsApp) shows as a direct visit. Add a tag to such links so they are counted by source: `…/?utm_source=whatsapp`, `?utm_source=x`, `?utm_source=linkedin`.

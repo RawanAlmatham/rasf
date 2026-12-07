@@ -13,6 +13,17 @@ import {
 
 // The page of the releases, newest first: where a download leads until the script has the file itself.
 const RELEASES = `${REPO}/releases`;
+/**
+ * A visit counter that sets no cookies and respects Do Not Track (Umami), loaded only
+ * when the build is given its website id (RASF_ANALYTICS, docs/site.md, D-086).
+ */
+const COUNTER = 'https://cloud.umami.is/script.js';
+const counter = () => {
+  const id = globalThis.process?.env?.RASF_ANALYTICS ?? '';
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return '';
+  return `
+<script defer src="${COUNTER}" data-website-id="${id}" data-do-not-track="true"></script>`;
+};
 const escape = (text) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -69,7 +80,7 @@ const head = (s, root, title, here, there) => `<!doctype html>
 <link rel="alternate" hreflang="${s.other.lang}" href="${root}${there}">
 <link rel="preload" href="${root}assets/fonts/readex-pro-${s.lang === 'ar' ? 'arabic' : 'latin'}-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/style.css">
-<script>${DETECT}</script>
+<script>${DETECT}</script>${counter()}
 </head>`;
 
 const header = (s, root, page) => {
@@ -87,7 +98,7 @@ const header = (s, root, page) => {
     <a href="${to('source')}">${s.nav.source}</a>
     <a href="${to('about')}">${s.nav.about}</a>
   </nav>
-  <a class="lang" lang="${s.other.lang}" hreflang="${s.other.lang}" href="${root}${PATHS[s.other.lang][page]}">${s.other.label}</a>
+  <a class="lang" data-umami-event="language" lang="${s.other.lang}" hreflang="${s.other.lang}" href="${root}${PATHS[s.other.lang][page]}">${s.other.label}</a>
   <a class="get" href="${to('download')}">${s.nav.download}</a>
 </header>`;
 };
@@ -162,8 +173,8 @@ export function landing(lang, root) {
   const system = (os, asset) => `
     <div class="os" data-os="${os}" data-yours="${d.yours}">
       <b>${s.systems[os]}</b><span>${d[os].note}</span>
-      <a class="go" data-asset="${asset}" href="${RELEASES}">${d[os].main}</a>
-      ${d[os].more.length ? `<p class="more">${d[os].more.map(([label, key]) => `<a data-asset="${key}" href="${RELEASES}">${label}</a>`).join('')}</p>` : ''}
+      <a class="go" data-asset="${asset}" data-umami-event="download" data-umami-event-file="${asset}" href="${RELEASES}">${d[os].main}</a>
+      ${d[os].more.length ? `<p class="more">${d[os].more.map(([label, key]) => `<a data-asset="${key}" data-umami-event="download" data-umami-event-file="${key}" href="${RELEASES}">${label}</a>`).join('')}</p>` : ''}
     </div>`;
   // The systems the big button is not for, as a phrase: "macOS and Linux".
   const others = (mine) =>
@@ -210,9 +221,9 @@ ${header(s, root, 'home')}
   <p class="dlnote">${d.note}</p>
   <p class="release"><span data-release hidden>${d.version} <b data-version dir="ltr"></b> · </span><a href="${RELEASES}">${d.all}</a></p>
   <div class="trio">
-    <article class="glass" id="guide"><small>${s.cards.guide.label}</small><h3>${s.cards.guide.title}</h3><p>${s.cards.guide.text}</p><a href="${root}${PATHS[lang].guide}">${s.cards.guide.link}</a></article>
-    <article class="glass" id="source"><small>${s.cards.source.label}</small><h3>${s.cards.source.title}</h3><p>${s.cards.source.text}</p><a href="${REPO}" rel="noopener">${s.cards.source.link}</a></article>
-    <article class="glass" id="about"><small>${s.cards.about.label}</small><h3>${s.cards.about.title}</h3><p>${s.cards.about.text}</p><span class="by">${s.cards.about.by} <a href="${AUTHOR_SITE}" rel="noopener">${s.cards.about.author}</a></span></article>
+    <article class="glass" id="guide"><small>${s.cards.guide.label}</small><h3>${s.cards.guide.title}</h3><p>${s.cards.guide.text}</p><a data-umami-event="guide" href="${root}${PATHS[lang].guide}">${s.cards.guide.link}</a></article>
+    <article class="glass" id="source"><small>${s.cards.source.label}</small><h3>${s.cards.source.title}</h3><p>${s.cards.source.text}</p><a data-umami-event="repository" href="${REPO}" rel="noopener">${s.cards.source.link}</a></article>
+    <article class="glass" id="about"><small>${s.cards.about.label}</small><h3>${s.cards.about.title}</h3><p>${s.cards.about.text}</p><span class="by">${s.cards.about.by} <a data-umami-event="author" href="${AUTHOR_SITE}" rel="noopener">${s.cards.about.author}</a></span></article>
   </div>
 </section>
 </main>

@@ -81,6 +81,14 @@ describe('the pages of the site', () => {
     }
   });
 
+  it('loads a visit counter and writes a sitemap only when the build is given them (D-086)', () => {
+    expect(page('index.html')).not.toContain('umami.is');
+    expect(page('robots.txt')).not.toContain('Sitemap');
+    for (const path of ['index.html', 'en/index.html'])
+      for (const event of ['download', 'guide', 'repository', 'language'])
+        expect(page(path), `${path}: ${event}`).toContain(`data-umami-event="${event}"`);
+  });
+
   it('every download is one the script knows how to find in a release', () => {
     const script = page('assets/site.js');
     const known = new Set([...script.matchAll(/^\s+(\w+): '[^']+',$/gm)].map((m) => m[1]));
@@ -90,8 +98,8 @@ describe('the pages of the site', () => {
       expect(wanted.length).toBeGreaterThanOrEqual(6);
       for (const key of wanted) expect(known.has(key), `${path}: ${key}`).toBe(true);
       // Before the script answers, and without it, a download opens the releases, newest first.
-      expect(page(path)).toContain(
-        'data-asset="setup" href="https://github.com/qunaieer/rasf/releases"',
+      expect(page(path)).toMatch(
+        /data-asset="setup"[^>]* href="https:\/\/github\.com\/qunaieer\/rasf\/releases"/,
       );
     }
   });

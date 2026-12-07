@@ -88,6 +88,8 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-082 | WebKit and Firefox: one place has one answer, and what is accepted | Agreed |
 | D-083 | Going public: the source is public from version 1.0.0-beta.1 | Agreed |
 | D-084 | Version 1 publishes no portable zip | Agreed |
+| D-085 | The features of the landing page: one tile each, the comparison first | Agreed |
+| D-086 | The site counts visits without cookies, and is published on every change | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -1313,7 +1315,7 @@ The landing page was chosen from pictures, in four rounds: first three different
 - **Downloads:** the button that stands out is the one of the visitor's own system, found in the browser; the other two are small links. Every link opens the newest release: the page asks the releases API for the file of each download, and until it answers, or if it does not, the link is the page of the newest release.
 - **The guide** is its own page, made from `docs/guide/ar.md` and `en.md` when the site is built: a light sheet in the colours of the default theme (the light paper of Rasf inside its dark window).
 - **English:** the same page mirrored. Its headline is "An editor worthy of Arabic", with the Arabic slogan under it (D-080).
-- **Where it lives:** `site/`, built by `npm run site` into `site/dist`. Static: no server, no tracking, no cookies. Published with GitHub Pages when the repository is public; the Site workflow is there but starts by hand only (D-079). The project's domain name is not in the code: every link inside the site is relative.
+- **Where it lives:** `site/`, built by `npm run site` into `site/dist`. Static: no server, no cookies (a cookieless visit counter was added by D-086). Published with GitHub Pages when the repository is public; the Site workflow is there but starts by hand only (D-079; it publishes on every change since D-086). The project's domain name is not in the code: every link inside the site is relative.
 
 **Why:** the site is built from the guide and the window pictures already in the repository, so it cannot drift from the app.
 
@@ -1374,6 +1376,18 @@ Supersedes, in D-081, the separate "why" part and the features "each beside its 
 - **The themes** close the section, in a tile across the whole width.
 - **Narrower screens:** under 1100 pixels the two tiles of the last row put the picture above the words; under 900 pixels there is one tile to a row.
 - **The other systems under the main button** are a phrase ("macOS and Linux"), not names side by side, and the Arabic names of the systems in the downloads are in the display face (the Latin serif has no Arabic letters, so the browser was drawing them in a fallback face).
+
+## D-086 The site counts visits without cookies, and is published on every change
+
+Changes D-081 ("no tracking"): the site may load a visit counter. The app itself stays without any tracking.
+
+- **The counter is Umami** (its hosted service): no cookies, no personal data, Do Not Track respected, so no consent banner is needed. It counts visits, where they came from (search, social networks, other sites; links shared in messaging apps carry a `utm_source` tag, since such apps send no referrer), countries, devices, and clicks on the download, guide and repository links.
+- **Nothing about it is in the code but the hook.** The build reads the website id from `RASF_ANALYTICS` and the site's address from `RASF_SITE_URL` (repository variables); without them no counter is loaded and no sitemap is written. A local build counts nothing.
+- **Search engines** get `robots.txt` and, with the address, `sitemap.xml`. What people searched for is read in Google Search Console, outside the site.
+- **The number of downloads** of each file comes from the GitHub releases themselves.
+- **The Site workflow publishes on every push to `main`** that changes the site or the guide.
+
+**Why:** knowing how people find the site and which downloads they choose helps decide what to improve, and a cookieless counter keeps the promise that Rasf respects its users.
 
 ## Milestones
 

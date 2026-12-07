@@ -3,8 +3,11 @@
 //   node site/build.mjs            build
 //   node site/build.mjs --serve    build, then serve it at http://localhost:4321 (rebuilt when a page is asked for)
 //
-// The page is static: no server, no tracking, and its fonts and pictures come from the site itself.
-// It is published with GitHub Pages once the repository is public.
+// The page is static: no server, and its fonts and pictures come from the site itself. It is
+// published with GitHub Pages (.github/workflows/site.yml). Two settings come from the
+// environment, so neither is written in the code (docs/site.md):
+//   RASF_SITE_URL   the site's address: sitemap.xml and the sitemap line of robots.txt
+//   RASF_ANALYTICS  the id of a cookieless visit counter (Umami); without it none is loaded
 import {
   copyFileSync,
   existsSync,
@@ -98,7 +101,32 @@ export function files() {
   out.push(['img/rasf-icon.svg', join(repo, 'assets/icon/rasf-icon.svg')]);
   // GitHub Pages: serve the folders as they are.
   out.push(['.nojekyll', '']);
+  out.push(...searchFiles(process.env.RASF_SITE_URL));
   return out;
+}
+
+/** robots.txt, and with the site's address a sitemap of the four pages. */
+function searchFiles(address) {
+  const base = address ? address.replace(/\/*$/, '/') : '';
+  const lines = (rows) => rows.map((row) => `${row}\n`).join('');
+  const robots = lines([
+    'User-agent: *',
+    'Allow: /',
+    ...(base ? [`Sitemap: ${base}sitemap.xml`] : []),
+  ]);
+  if (!base) return [['robots.txt', robots]];
+  const sitemap = lines([
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...Object.values(PATHS)
+      .flatMap((paths) => [paths.home, paths.guide])
+      .map((path) => `  <url><loc>${base}${path}</loc></url>`),
+    '</urlset>',
+  ]);
+  return [
+    ['robots.txt', robots],
+    ['sitemap.xml', sitemap],
+  ];
 }
 
 /** Writes the site. A path that ends in a known file name is copied; anything else is written as text. */
@@ -121,6 +149,8 @@ const TYPES = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 function serve(outDir, port) {

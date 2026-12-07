@@ -1,16 +1,16 @@
 name: Site
 
-# Builds the site (site/) and publishes it with GitHub Pages.
+# Builds the site (site/) and publishes it with GitHub Pages (Settings > Pages >
+# Source: GitHub Actions), on every change to the site or the guide, or by hand.
 #
-# Started by hand only. While the repository is private, GitHub Actions are off
-# (decision D-079) and this workflow is not started. When the repository is
-# public: turn on Pages (Settings > Pages > Source: GitHub Actions), start this
-# once by hand, and then, if wanted, add under `on:`
-#
-#   push:
-#     branches: [main]
-#     paths: ['site/**', 'docs/guide/**']
+# Two repository variables (Settings > Secrets and variables > Actions >
+# Variables) are read at build time, so neither is written in the code:
+#   RASF_SITE_URL   the site's address, for sitemap.xml and robots.txt
+#   RASF_ANALYTICS  the Umami website id; without it no counter is loaded
 on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'docs/guide/**', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:
@@ -44,6 +44,9 @@ jobs:
       - run: npm ci --ignore-scripts
 
       - run: npm run site
+        env:
+          RASF_SITE_URL: ${{ vars.RASF_SITE_URL }}
+          RASF_ANALYTICS: ${{ vars.RASF_ANALYTICS }}
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
