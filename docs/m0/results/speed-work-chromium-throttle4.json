@@ -1,0 +1,106 @@
+{
+  "measured": "work per key: script, style and layout",
+  "throttle": 4,
+  "mode": "auto",
+  "results": [
+    {
+      "file": "large-1mb.json",
+      "openMs": 104.8,
+      "keyMedianMs": 10.2,
+      "keyWorstMs": 14.9,
+      "byPlace": {
+        "start": 9.6,
+        "middle": 8.9,
+        "end": 10.7
+      }
+    },
+    {
+      "file": "large-10mb.json",
+      "openMs": 251.2,
+      "keyMedianMs": 39,
+      "keyWorstMs": 46.2,
+      "byPlace": {
+        "start": 9.4,
+        "middle": 41.2,
+        "end": 39.2
+      }
+    },
+    {
+      "file": "large-1mb.xml",
+      "openMs": 72.7,
+      "keyMedianMs": 10.1,
+      "keyWorstMs": 19.7,
+      "byPlace": {
+        "start": 10.2,
+        "middle": 9.1,
+        "end": 10.3
+      }
+    },
+    {
+      "file": "large-10mb.xml",
+      "openMs": 219.3,
+      "keyMedianMs": 37.5,
+      "keyWorstMs": 43.5,
+      "byPlace": {
+        "start": 11.3,
+        "middle": 39.8,
+        "end": 38.5
+      }
+    },
+    {
+      "file": "large-1mb.yaml",
+      "openMs": 74.3,
+      "keyMedianMs": 11.6,
+      "keyWorstMs": 39.6,
+      "byPlace": {
+        "start": 8,
+        "middle": 12.4,
+        "end": 12.7
+      }
+    },
+    {
+      "file": "large-10mb.yaml",
+      "openMs": 271.5,
+      "keyMedianMs": 35.8,
+      "keyWorstMs": 42.8,
+      "byPlace": {
+        "start": 13,
+        "middle": 37.6,
+        "end": 39.3
+      }
+    },
+    {
+      "file": "large-1mb.md",
+      "openMs": 87.5,
+      "keyMedianMs": 14.6,
+      "keyWorstMs": 41.5,
+      "byPlace": {
+        "start": 10.8,
+        "middle": 16.3,
+        "end": 16.2
+      }
+    },
+    {
+      "file": "large-10mb.md",
+      "openMs": 224.1,
+      "keyMedianMs": 39.8,
+      "keyWorstMs": 49,
+      "byPlace": {
+        "start": 9,
+        "middle": 39.8,
+        "end": 45.7
+      }
+    },
+    {
+      "file": "long-line-1mb.json",
+      "openMs": 317.7,
+      "keyMedianMs": 72.3,
+      "keyWorstMs": 130.1,
+      "byPlace": {
+        "start": 72.3,
+        "middle": 105.9,
+        "end": 66.4
+      }
+    }
+  ]
+}

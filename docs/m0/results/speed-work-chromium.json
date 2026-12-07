@@ -1,0 +1,106 @@
+{
+  "measured": "work per key: script, style and layout",
+  "throttle": 1,
+  "mode": "auto",
+  "results": [
+    {
+      "file": "large-1mb.json",
+      "openMs": 24.1,
+      "keyMedianMs": 2.2,
+      "keyWorstMs": 3.4,
+      "byPlace": {
+        "start": 1.9,
+        "middle": 2,
+        "end": 2.2
+      }
+    },
+    {
+      "file": "large-10mb.json",
+      "openMs": 57.6,
+      "keyMedianMs": 3.6,
+      "keyWorstMs": 35.8,
+      "byPlace": {
+        "start": 2.5,
+        "middle": 3.8,
+        "end": 5
+      }
+    },
+    {
+      "file": "large-1mb.xml",
+      "openMs": 17.7,
+      "keyMedianMs": 2,
+      "keyWorstMs": 6.9,
+      "byPlace": {
+        "start": 2.5,
+        "middle": 1.9,
+        "end": 1.9
+      }
+    },
+    {
+      "file": "large-10mb.xml",
+      "openMs": 36.8,
+      "keyMedianMs": 2.8,
+      "keyWorstMs": 37.7,
+      "byPlace": {
+        "start": 2.4,
+        "middle": 3.4,
+        "end": 4.9
+      }
+    },
+    {
+      "file": "large-1mb.yaml",
+      "openMs": 16.8,
+      "keyMedianMs": 2.2,
+      "keyWorstMs": 3.6,
+      "byPlace": {
+        "start": 1.9,
+        "middle": 2.6,
+        "end": 2.7
+      }
+    },
+    {
+      "file": "large-10mb.yaml",
+      "openMs": 45.5,
+      "keyMedianMs": 30.7,
+      "keyWorstMs": 36.1,
+      "byPlace": {
+        "start": 2.1,
+        "middle": 31.6,
+        "end": 32.2
+      }
+    },
+    {
+      "file": "large-1mb.md",
+      "openMs": 15,
+      "keyMedianMs": 2.6,
+      "keyWorstMs": 4,
+      "byPlace": {
+        "start": 1.7,
+        "middle": 3,
+        "end": 3
+      }
+    },
+    {
+      "file": "large-10mb.md",
+      "openMs": 42.8,
+      "keyMedianMs": 35.4,
+      "keyWorstMs": 55.9,
+      "byPlace": {
+        "start": 2.4,
+        "middle": 35.4,
+        "end": 47.5
+      }
+    },
+    {
+      "file": "long-line-1mb.json",
+      "openMs": 80.2,
+      "keyMedianMs": 14.6,
+      "keyWorstMs": 21.2,
+      "byPlace": {
+        "start": 12.9,
+        "middle": 17.5,
+        "end": 11.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Byte-exact test data: never reformat.
+fixtures/
+scenarios/files/
+
+# Generated
+package-lock.json
+dist/
+coverage/
+test-results/
+playwright-report/
+
+# Markdown is written by hand; table re-padding would make doc diffs noisy.
+*.md
+
+# Tauri build output and generated schemas
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/

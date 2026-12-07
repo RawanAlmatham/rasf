@@ -1,0 +1,59 @@
+{
+  "name": "rasf-workspace",
+  "version": "1.0.0-beta.1",
+  "private": true,
+  "description": "Editor for JSON, XML, YAML and Markdown that makes Arabic content easy to read and edit.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "workspaces": [
+    "packages/core",
+    "packages/formats",
+    "packages/editor",
+    "apps/web",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "postinstall": "node scripts/patch-dependencies.mjs",
+    "dev": "npm run dev -w @rasf/web",
+    "lint": "eslint . && prettier --check . && node scripts/check-boundaries.mjs && node --experimental-strip-types --no-warnings scripts/wording.mjs --check",
+    "icon": "node scripts/icon.mjs",
+    "wording": "node --experimental-strip-types --no-warnings scripts/wording.mjs",
+    "format": "prettier --write .",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p test/tsconfig.json && tsc -p e2e/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "npm run build --workspaces --if-present",
+    "fixtures": "node scripts/fixtures/generate.mjs",
+    "fixtures:check": "node scripts/fixtures/generate.mjs --check",
+    "scenarios": "node scripts/scenarios/generate.mjs",
+    "scenarios:check": "node scripts/scenarios/generate.mjs --check",
+    "test:e2e": "playwright test --project=chromium",
+    "test:e2e:all": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs",
+    "desktop:dev": "npm run app:dev -w @rasf/desktop",
+    "desktop:build": "npm run app:build -w @rasf/desktop",
+    "fixtures:large": "node scripts/fixtures/generate-large.mjs",
+    "speed": "node scripts/speed/measure.mjs",
+    "speed:work": "node scripts/speed/work.mjs",
+    "speed:memory": "node scripts/speed/memory.mjs",
+    "notices": "node scripts/notices.mjs",
+    "site": "node site/build.mjs",
+    "site:serve": "node site/build.mjs --serve"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "22.20.7",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

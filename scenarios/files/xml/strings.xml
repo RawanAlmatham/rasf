@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- شاشة الدخول: النصوص التي يراها المستخدم أول مرة -->
+    <string name="app_name">رصف</string>
+    <string name="welcome">مرحباً <xliff:g id="name" example="سارة">%1$s</xliff:g>، لديك <xliff:g id="count">%2$d</xliff:g> رسالة جديدة.</string>
+    <string name="terms">بالمتابعة أنت توافق على <b>الشروط</b> و<i>سياسة الخصوصية</i>.</string>
+    <string name="search_replace">البحث &amp; الاستبدال</string>
+    <string name="range">القيمة &lt; 10 أو &gt; 20</string>
+    <string name="dont_show">لا تُظهر \'هذا\' مرة أخرى</string>
+    <string name="english_term">الملف بصيغة <u>JSON</u> غير صالح.</string>
+    <string name="version">الإصدار 2.5.1 (بناء 2026-12-05)</string>
+    <string name="support">راسلنا على support@rasf.example أو اتصل بالرقم +966 11 234 5678</string>
+    <string name="char_refs">&#1605;&#1585;&#1581;&#1576;&#1575;&#1611; &#x0628;&#x0643;</string>
+    <string name="rich"><![CDATA[<p>نص <b>غامق</b> داخل قسم CDATA، و 3 < 5 هنا بلا ترميز.</p>]]></string>
+    <string name="untranslated">Sign in with your account</string>
+    <string name="empty"></string>
+
+    <!-- صيغ الجمع الست في العربية -->
+    <plurals name="files_count">
+        <item quantity="zero">لا ملفات</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">%d ملفات</item>
+        <item quantity="many">%d ملفاً</item>
+        <item quantity="other">%d ملف</item>
+    </plurals>
+
+    <string-array name="week_days">
+        <item>السبت</item>
+        <item>الأحد</item>
+        <item>الاثنين</item>
+        <item>Tuesday</item>
+        <item>الأربعاء</item>
+    </string-array>
+</resources>

@@ -1,0 +1,23 @@
+{
+  "name": "@rasf/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Desktop app: the web page in a Tauri 2 window. The only package that imports Tauri.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
+    "build": "tsc -p tsconfig.json && vite build",
+    "tauri": "tauri",
+    "app:dev": "tauri dev",
+    "app:build": "tauri build --config src-tauri/release.conf.json"
+  },
+  "dependencies": {
+    "@rasf/editor": "0.0.0",
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-dialog": "2.9.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

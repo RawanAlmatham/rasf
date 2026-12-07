@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+target/
+*.tsbuildinfo
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+# A log file that is part of the scenario pack, not a log of ours.
+!scenarios/files/**/*.log
+
+# Tauri: generated permission schemas
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/notices/
+
+# Local AI working files, never committed
+.claude/

@@ -1,0 +1,11 @@
+{
+  "build": {
+    "beforeBuildCommand": "npm run build -w @rasf/web && npm run build -w @rasf/desktop && node ../../scripts/notices.mjs"
+  },
+  "bundle": {
+    "resources": {
+      "../../../LICENSE": "LICENSE.txt",
+      "notices/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    }
+  }
+}

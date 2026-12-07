@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>أخبار التقنية</title>
+    <link>https://news.example/تقنية</link>
+    <description>آخر أخبار البرمجة والمصادر المفتوحة باللغة العربية</description>
+    <language>ar</language>
+    <lastBuildDate>Sat, 05 Dec 2026 10:30:00 +0300</lastBuildDate>
+    <atom:link href="https://news.example/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>صدور النسخة 2.0 من محرر النصوص</title>
+      <link>https://news.example/2026/12/%D9%85%D8%AD%D8%B1%D8%B1</link>
+      <pubDate>Sat, 05 Dec 2026 09:15:00 +0300</pubDate>
+      <category>برامج</category>
+      <description>أعلن الفريق عن النسخة 2.0، وفيها دعم &quot;كامل&quot; للغة العربية &amp; الفارسية.</description>
+    </item>
+    <item>
+      <title>Unicode 18: ما الجديد للخط العربي؟</title>
+      <link>https://news.example/2026/11/unicode-18</link>
+      <pubDate>Mon, 23 Nov 2026 18:00:00 +0300</pubDate>
+      <category>معايير</category>
+      <description>أضيف 12 حرفاً جديداً، منها 3 للغات تُكتب بالحرف العربي.</description>
+    </item>
+  </channel>
+</rss>

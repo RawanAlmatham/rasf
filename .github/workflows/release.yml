@@ -1,0 +1,169 @@
+name: Release
+
+# A version tag (v1.0.0, v1.0.0-beta.1) builds the installers on the three
+# systems and puts them in a draft release, with SHA256SUMS.txt and the
+# latest.json the app's updater reads. Nothing reaches users until a maintainer
+# opens the draft and presses Publish. The steps are in docs/releasing.md.
+#
+# Needs, in the repository's settings (Secrets and variables > Actions):
+#   secret   TAURI_SIGNING_PRIVATE_KEY           the key that signs updates
+#   secret   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its password
+#   variable RASF_UPDATER_PUBKEY                 its public half, built into the app
+#
+# Started by hand (Actions > Release > Run workflow) it is a dry run: the same
+# builds, without the update key and without a release; the files are kept
+# as the run's artifacts for 7 days.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: Draft release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the tag, the version and the notes
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          inside="$(node -p "require('./package.json').version")"
+          if [ "$version" != "$inside" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the version in package.json ($inside)"; exit 1
+          fi
+          if [ ! -f "docs/releases/$version.md" ]; then
+            echo "::error::The release notes docs/releases/$version.md are missing"; exit 1
+          fi
+
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "Rasf $version" --notes-file "docs/releases/$version.md"
+
+  build:
+    name: Build (${{ matrix.platform }})
+    needs: draft
+    if: always() && (needs.draft.result == 'success' || github.event_name == 'workflow_dispatch')
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+            platform: windows-x86_64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bundles: app,dmg
+            platform: darwin-aarch64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            bundles: app,dmg
+            platform: darwin-x86_64
+          # The oldest supported Ubuntu, so the AppImage and deb run on older systems too.
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            bundles: deb,rpm,appimage
+            platform: linux-x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/desktop/src-tauri
+          key: ${{ matrix.target }}
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev libxdo-dev libssl-dev patchelf rpm
+
+      - run: npm ci
+
+      - name: Build the installers
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          RASF_UPDATER_PUBKEY: ${{ vars.RASF_UPDATER_PUBKEY }}
+        run: |
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ] || [ -z "$RASF_UPDATER_PUBKEY" ]; then
+            echo "::error::The update key is not set up (see docs/releasing.md)"; exit 1
+          fi
+          node scripts/release.mjs updater-config "$RUNNER_TEMP/updater.conf.json"
+          npm run app:build -w @rasf/desktop -- --target ${{ matrix.target }} \
+            --bundles ${{ matrix.bundles }} --config "$RUNNER_TEMP/updater.conf.json"
+
+      - name: Build the installers (dry run, no update key)
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          npm run app:build -w @rasf/desktop -- --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+          node scripts/release.mjs collect ${{ matrix.target }} ${{ matrix.platform }} out
+
+      - name: Keep the files (dry run)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ matrix.platform }}
+          path: out/
+          retention-days: 7
+
+      - name: Collect and upload
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/release.mjs collect ${{ matrix.target }} ${{ matrix.platform }} out
+          gh release upload "$GITHUB_REF_NAME" out/* --clobber
+
+  finish:
+    name: Checksums and the updater file
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Write latest.json and SHA256SUMS.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release download "$GITHUB_REF_NAME" --dir assets
+          node scripts/release.mjs finish assets "$GITHUB_REF_NAME"
+          for part in $(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name | select(startswith("updater-"))'); do
+            gh release delete-asset "$GITHUB_REF_NAME" "$part" --yes
+          done
+          gh release upload "$GITHUB_REF_NAME" assets/latest.json assets/SHA256SUMS.txt --clobber

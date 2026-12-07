@@ -1,0 +1,36 @@
+{
+  "app": {
+    "title": "رصف",
+    "tagline": "محرر يجعل المحتوى العربي سهل القراءة والتحرير"
+  },
+  "greeting": "مرحباً {{name}}، لديك {{count}} رسالة جديدة.",
+  "welcome_html": "اضغط <b>حفظ</b> ثم افتح <a href=\"/help\">المساعدة</a>.",
+  "file_saved": "تم حفظ الملف {fileName} في {path}.",
+  "copied": "تم نسخ %1$d من %2$d ملف إلى %3$s",
+  "progress": "اكتمل {percent}% من التحميل",
+  "price": "السعر: {price} ر.س",
+  "error": {
+    "network": "تعذّر الاتصال بالخادم (الرمز: {code}). حاول مرة أخرى بعد {seconds} ثانية.",
+    "not_found": "الملف «{name}» غير موجود.",
+    "permission": "ليس لديك صلاحية الكتابة في C:\\Program Files\\Rasf"
+  },
+  "items_zero": "لا توجد عناصر",
+  "items_one": "عنصر واحد",
+  "items_two": "عنصران",
+  "items_few": "{{count}} عناصر",
+  "items_many": "{{count}} عنصراً",
+  "items_other": "{{count}} عنصر",
+  "sender_first": "{name} أرسل لك رسالة جديدة",
+  "number_first": "%d ملفات تم نسخها إلى المجلد",
+  "tag_first": "<b>تنبيه:</b> لا يمكن التراجع عن هذا الإجراء.",
+  "messages": "{count, plural, zero {لا رسائل} one {رسالة واحدة} two {رسالتان} few {# رسائل} many {# رسالة} other {# رسالة}}",
+  "updated": "آخر تحديث: {date, date, medium} الساعة {time}",
+  "two_lines": "السطر الأول\nالسطر الثاني\n\tسطر مزاح",
+  "quote": "قال: \"أهلاً وسهلاً\" ثم غادر.",
+  "escaped": "\u0645\u0631\u062d\u0628\u0627\u064b \u0628\u0643",
+  "shortcut": "اضغط Ctrl+S للحفظ أو Ctrl+Shift+P لكل الأوامر",
+  "starts_latin": "PDF هو التنسيق المطلوب للتقرير",
+  "english_with_arabic": "Welcome to رصف, the editor for Arabic content",
+  "english_only": "Settings",
+  "emoji": "تم الحفظ بنجاح ✅ شكراً لك 🌙"
+}

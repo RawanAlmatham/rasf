@@ -1,0 +1,97 @@
+/** Name of the package. */
+export const packageName = '@rasf/editor';
+
+export {
+  HostFileError,
+  Listeners,
+  type Host,
+  type HostFile,
+  type InterfaceLanguage,
+  type OutsideChange,
+  type OutsideChangeKind,
+  type Theme,
+  type Unsubscribe,
+} from './host/host.ts';
+export { MemoryHost, type MemoryHostOptions } from './host/memory-host.ts';
+export type { FlagNote, MarkRange } from './types.ts';
+export {
+  RasfEditor,
+  type EditorOptions,
+  type EditorSelectionRange,
+  type EditorStatus,
+  type PasteInfo,
+  type ScreenRect,
+  type TextPosition,
+} from './editor.ts';
+export { DEFAULT_FONTS, type EditorFonts, type FontChoice, type FontSource } from './fonts.ts';
+export {
+  INVISIBLE_SIGNS,
+  type InvisibleAt,
+  type InvisibleCount,
+  type InvisibleStyle,
+  type InvisibleSummary,
+} from './invisible-types.ts';
+export {
+  DEFAULT_THEME_CHOICE,
+  TOKEN_ROLES,
+  contrastRatio,
+  resolveTheme,
+  themeFamilies,
+  themes,
+  type EditorTheme,
+  type ThemeChoice,
+  type ThemeFamily,
+  type ThemeScheme,
+  type TokenColours,
+  type TokenRole,
+} from './themes.ts';
+export type { FormatId, PreviewElement, PreviewNode, PreviewTag, PreviewText } from '@rasf/formats';
+// Defined in @rasf/core; passed on for apps.
+export {
+  INVISIBLE_CHARACTERS,
+  type InvisibleCharacter,
+  type InvisibleId,
+  type InvisibleKind,
+  type Misleading,
+  type MisleadingReason,
+} from '@rasf/core';
+export {
+  CR,
+  CRLF,
+  DIRECTION_MODES,
+  DecodeError,
+  diffLines,
+  SEARCH_LIMIT,
+  foldText,
+  replacementFor,
+  search,
+  cleanPasted,
+  findPasteIssues,
+  fitPasted,
+  tickedByDefault,
+  decodeFile,
+  ENCODINGS,
+  EncodeError,
+  LF,
+  hasBom,
+  lineEndingKind,
+  type DecodeFallback,
+  type LineChange,
+  type FoldedText,
+  type SearchMatch,
+  type SearchOptions,
+  type SearchResult,
+  type PasteContext,
+  type PasteIssue,
+  type DirectionMode,
+  type TypedDigits,
+  type TypingLanguage,
+  type KeyLanguage,
+  type SideRule,
+  type Encoding,
+  type Flag,
+  type FlagEdit,
+  type FlagSeverity,
+  type FlagCode,
+  type LineEnding,
+} from '@rasf/core';

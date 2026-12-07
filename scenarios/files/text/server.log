@@ -1,0 +1,8 @@
+2026-12-05 10:30:01.120 [INFO]  تم تشغيل الخادم على المنفذ 8080
+2026-12-05 10:30:02.004 [INFO]  Connected to database blog@localhost:5432
+2026-12-05 10:31:15.870 [WARN]  المستخدم "sara" حاول الدخول 3 مرات
+2026-12-05 10:31:16.002 [ERROR] فشل تحميل الملف /var/data/تقارير/2026.json: ENOENT
+2026-12-05 10:32:40.551 [INFO]  GET /api/مقالات?page=2 200 35ms
+2026-12-05 10:33:00.000 [DEBUG] user_id=1042 action=حفظ status=ok
+خطأ غير متوقع: TypeError: Cannot read properties of undefined (reading "اسم")
+    at parse (/app/src/parser.js:42:17)

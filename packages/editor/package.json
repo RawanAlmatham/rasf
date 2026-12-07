@@ -1,0 +1,26 @@
+{
+  "name": "@rasf/editor",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The editing surface: the only package that imports CodeMirror.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./host": "./src/host/host.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@rasf/core": "0.0.0",
+    "@rasf/formats": "0.0.0",
+    "@lezer/common": "1.5.7",
+    "@lezer/highlight": "1.2.5"
+  }
+}

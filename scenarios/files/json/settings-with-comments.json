@@ -1,0 +1,11 @@
+{
+  // إعدادات المحرر: هذا تعليق من سطر واحد
+  "editor.fontFamily": "Noto Naskh Arabic, Consolas",
+  /* تعليق
+     من عدة أسطر */
+  "editor.fontSize": 16,
+  "files.encoding": "utf8", // تعليق في آخر السطر
+  "search.exclude": {
+    "**/node_modules": true,
+  },
+}

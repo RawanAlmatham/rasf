@@ -1,0 +1,55 @@
+# إعدادات الموقع، آخر تعديل 2026-12-05
+site:
+  title: مدونة الواحة
+  description: "تقنية وبرمجة: مقالات ودروس"   # فيها نقطتان، لذلك هي بين علامتي تنصيص
+  url: https://alwaha.example/مقالات
+  language: ar
+  direction: rtl
+  founded: 2019-03-21
+  version: 2.5.1
+
+المؤلف:
+  الاسم: سارة العتيبي
+  البريد: sara@example.org
+  الهاتف: "+966 50 123 4567"
+  نبذة: 'مطوّرة واجهات، تكتب عن "تعريب" البرامج'
+
+القائمة:
+  - الرئيسية
+  - من نحن
+  - Blog
+  - اتصل بنا   # آخر بند
+  - عنوان: الأرشيف
+    رابط: /archive/2026
+    جديد: true
+
+tags: [تقنية, برمجة, "YAML", تعريب, C++]
+limits: { posts_per_page: 10, أقصى طول: 5000, ratio: -0.75 }
+
+about: |
+  فقرة أولى بالعربية على عدة أسطر.
+  السطر الثاني فيه كلمة English في وسطه.
+  The third line starts in English وينتهي بالعربية.
+
+summary: >
+  ملخص طويل يُطوى في سطر واحد عند القراءة،
+  ويُكتب هنا على سطرين.
+
+defaults: &defaults
+  theme: light
+  الخط: Noto Naskh Arabic
+  comments: false
+
+production:
+  <<: *defaults
+  comments: true
+  cache: 3600
+
+empty:
+nothing: null
+answer: "نعم"
+time: 10:30
+---
+# مستند ثانٍ في الملف نفسه
+title: ملحق
+items: 3

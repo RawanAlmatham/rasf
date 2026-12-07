@@ -1,0 +1,307 @@
+{
+  "date": "2026-12-03T22:39:41.813Z",
+  "target": "chromium",
+  "engine": "Chromium 159.0.8154.6 (Playwright, headed, GPU)",
+  "cpuThrottle": 1,
+  "machine": {
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "cores": 32,
+    "memoryGB": 169,
+    "os": "win32 10.0.26200"
+  },
+  "window": "1100 x 800",
+  "baseline": {
+    "jsHeapMB": 2.8,
+    "workingSetMB": null
+  },
+  "results": [
+    {
+      "file": "large-1mb.json",
+      "size": 1000503,
+      "lines": 18301,
+      "openMs": {
+        "load": 7.3,
+        "firstScreen": 19.6,
+        "directed": 19.6,
+        "firstOpenDirected": 107.2
+      },
+      "typingMs": {
+        "count": 30,
+        "p50": 8.8,
+        "p95": 18.5,
+        "max": 22.9,
+        "startMax": 18.5,
+        "middleMax": 22.9,
+        "endMax": 16.8,
+        "enterBackspaceMax": 20.7
+      },
+      "scrollMs": {
+        "jumpMedian": 33.3,
+        "jumpMax": 33.4,
+        "frameP95": 16.8,
+        "frameMax": 16.9
+      },
+      "memoryMB": {
+        "jsHeap": 3.3,
+        "workingSet": null,
+        "emptyEditorHeapBefore": 2.8
+      }
+    },
+    {
+      "file": "large-10mb.json",
+      "size": 10000383,
+      "lines": 182317,
+      "openMs": {
+        "load": 44.4,
+        "firstScreen": 60.6,
+        "directed": 60.7,
+        "firstOpenDirected": 80.5
+      },
+      "typingMs": {
+        "count": 30,
+        "p50": 17.1,
+        "p95": 37.3,
+        "max": 42.1,
+        "startMax": 17.1,
+        "middleMax": 42.1,
+        "endMax": 37.3,
+        "enterBackspaceMax": 23.2
+      },
+      "scrollMs": {
+        "jumpMedian": 33.3,
+        "jumpMax": 34,
+        "frameP95": 16.8,
+        "frameMax": 16.9
+      },
+      "memoryMB": {
+        "jsHeap": 20.7,
+        "workingSet": null,
+        "emptyEditorHeapBefore": 7.2
+      }
+    },
+    {
+      "file": "large-1mb.xml",
+      "size": 1000009,
+      "lines": 14588,
+      "openMs": {
+        "load": 8.7,
+        "firstScreen": 26.1,
+        "directed": 26.2,
+        "firstOpenDirected": 26.2
+      },
+      "typingMs": {
+        "count": 30,
+        "p50": 9.2,
+        "p95": 17.5,
+        "max": 18.5,
+        "startMax": 17.4,
+        "middleMax": 15.5,
+        "endMax": 18.5,
+        "enterBackspaceMax": 24
+      },
+      "scrollMs": {
+        "jumpMedian": 33.3,
+        "jumpMax": 33.5,
+        "frameP95": 16.8,
+        "frameMax": 17
+      },
+      "memoryMB": {
+        "jsHeap": 2.3,
+        "workingSet": null,
+        "emptyEditorHeapBefore": 23
+      }
+    },
+    {
+      "file": "large-10mb.xml",
+      "size": 10000126,
+      "lines": 145408,
+      "openMs": {
+        "load": 36.4,
+        "firstScreen": 63.3,
+        "directed": 63.3,
+        "firstOpenDirected": 69.6
+      },
+      "typingMs": {
+        "count": 30,
+        "p50": 17.2,
+        "p95": 40.1,
+        "max": 42.3,
+        "startMax": 18.1,
+        "middleMax": 42.3,
+        "endMax": 37.6,
+        "enterBackspaceMax": 19.4
+      },
+      "scrollMs": {
+        "jumpMedian": 33.3,
+        "jumpMax": 33.5,
+        "frameP95": 16.8,
+        "frameMax": 16.8
+      },
+      "memoryMB": {
+        "jsHeap": 19.4,
+        "workingSet": null,
+        "emptyEditorHeapBefore": 24.7
+      }
+    },
+    {
+      "file": "large-1mb.yaml",
+      "size": 1000115,
+      "lines": 25432,
+      "openMs": {
+        "load": 9.7,
+        "firstScreen": 34.9,
+        "directed": 34.9,
+        "firstOpenDirected": 34.9
+      },
+      "typingMs": {
+        "count": 30,
+        "p50": 11.1,
+        "p95": 18,
+        "max": 31.7,
+        "startMax": 18,
+        "middleMax": 15.5,
+        "endMax": 31.7,
+        "enterBackspaceMax": 19.3
+      },
+      "scrollMs": {
+        "jumpMedian": 33.3,
+        "jumpMax": 33.4,
+        "frameP95": 16.8,
+        "frameMax": 16.8
+      },
+      "memoryMB": {
+        "jsHeap": 2.4,
+        "workingSet": null,
+        "emptyEditorHeapBefore": 40
+      }
+    },
+    {
+      "file": "large-10mb.yaml",
+      "size": 10000347,
+      "lines": 253572,
+      "openMs": {
+        "load": 51.3,
+        "firstScreen": 73.6,
+        "directed": 73.6,
+        "firstOpenDirected": 83.1
+      },
+      "typingMs": {
+        "count": 30,
+        "p50": 32.9,
+        "p95": 36.6,
+        "max": 36.6,
+        "startMax": 17.7,
+        "middleMax": 36.6,
+        "endMax": 36.6,
+        "enterBackspaceMax": 38.6
+      },
+      "scrollMs": {
+        "jumpMedian": 33.3,
+        "jumpMax": 33.5,
+        "frameP95": 16.8,
+        "frameMax": 16.8
+      },
+      "memoryMB": {
+        "jsHeap": 22.2,
+        "workingSet": null,
+        "emptyEditorHeapBefore": 40
+      }
+    },
+    {
+      "file": "large-1mb.md",
+      "size": 1000001,
+      "lines": 23955,
+      "openMs": {
+        "load": 8.6,
+        "firstScreen": 31.6,
+        "directed": 31.6,
+        "firstOpenDirected": 33.1
+      },
+      "typingMs": {
+        "count": 30,
+        "p50": 11.3,
+        "p95": 17.9,
+        "max": 30,
+        "startMax": 17.8,
+        "middleMax": 16.6,
+        "endMax": 30,
+        "enterBackspaceMax": 21
+      },
+      "scrollMs": {
+        "jumpMedian": 33.2,
+        "jumpMax": 33.6,
+        "frameP95": 16.8,
+        "frameMax": 16.8
+      },
+      "memoryMB": {
+        "jsHeap": 4.1,
+        "workingSet": null,
+        "emptyEditorHeapBefore": 55.1
+      }
+    },
+    {
+      "file": "large-10mb.md",
+      "size": 10000366,
+      "lines": 239625,
+      "openMs": {
+        "load": 49.1,
+        "firstScreen": 73.2,
+        "directed": 73.2,
+        "firstOpenDirected": 73.7
+      },
+      "typingMs": {
+        "count": 30,
+        "p50": 35.8,
+        "p95": 54.3,
+        "max": 55,
+        "startMax": 17.3,
+        "middleMax": 40.6,
+        "endMax": 55,
+        "enterBackspaceMax": 65.6
+      },
+      "scrollMs": {
+        "jumpMedian": 33.3,
+        "jumpMax": 46.3,
+        "frameP95": 16.8,
+        "frameMax": 16.9
+      },
+      "memoryMB": {
+        "jsHeap": 20.4,
+        "workingSet": null,
+        "emptyEditorHeapBefore": 55.5
+      }
+    },
+    {
+      "file": "long-line-1mb.json",
+      "size": 1000012,
+      "lines": 1,
+      "openMs": {
+        "load": 55.1,
+        "firstScreen": 81.5,
+        "directed": 81.5,
+        "firstOpenDirected": 89.7
+      },
+      "typingMs": {
+        "count": 30,
+        "p50": 50.5,
+        "p95": 62.8,
+        "max": 64.2,
+        "startMax": 29.3,
+        "middleMax": 64.2,
+        "endMax": 61.3,
+        "enterBackspaceMax": 89.5
+      },
+      "scrollMs": {
+        "jumpMedian": 35.2,
+        "jumpMax": 656.9,
+        "frameP95": 33.3,
+        "frameMax": 33.4
+      },
+      "memoryMB": {
+        "jsHeap": 2.9,
+        "workingSet": null,
+        "emptyEditorHeapBefore": 69.1
+      }
+    }
+  ]
+}

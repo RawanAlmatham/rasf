@@ -1,0 +1,100 @@
+MIX-001 rtl | المملكة العربية السعودية
+MIX-002 ltr | Project Management System
+MIX-003 rtl | نظام إدارة المشاريع Project Management
+MIX-004 rtl | Project Management نظام إدارة المشاريع
+MIX-005 rtl | تم تطوير النظام باستخدام Python بنجاح
+MIX-006 ltr | Welcome to المملكة العربية السعودية today
+MIX-007 rtl | يدعم النظام Python و JavaScript و SQL
+MIX-008 rtl | نظام إدارة الموارد ERP
+MIX-009 rtl | يعتمد النظام على Machine Learning Models الحديثة
+MIX-010 rtl | نظامAPIالجديد
+MIX-011 rtl | استخدم getUserName للحصول على الاسم
+MIX-012 rtl | النظام الجديد (الإصدار الأول) متاح الآن
+MIX-013 rtl | النظام الجديد (New System) متاح الآن
+MIX-014 rtl | النظام الجديد (الإصدار Beta) متاح الآن
+MIX-015 ltr | System (النظام الجديد) is ready
+MIX-016 rtl | اختر [إدارة المستخدمين] للمتابعة
+MIX-017 rtl | اختر [Settings] للمتابعة
+MIX-018 rtl | القيمة المطلوبة هي {اسم المستخدم}
+MIX-019 rtl | استخدم المتغير {userName}
+MIX-020 rtl | القيمة <اسم المستخدم>
+MIX-021 rtl | النظام (الجديد) يدعم (Python)
+MIX-022 rtl | النظام (الإصدار الجديد (Beta)) متاح
+MIX-023 rtl | النظام (يدعم [Python و JavaScript])
+MIX-024 rtl | أدخل القيمة () هنا
+MIX-025 rtl | النظام (الإصدار الجديد
+MIX-026 rtl | الإصدار الجديد (2.5.1) متاح
+MIX-027 rtl | النظام (الإصدار 2.5) متاح
+MIX-028 rtl | عدد المستخدمين 123
+MIX-029 rtl | عدد المستخدمين ١٢٣
+MIX-030 rtl | عدد المستخدمين ۱۲۳
+MIX-031 rtl | العدد الأول 123 والثاني ٤٥٦
+MIX-032 rtl | القيمة 123.45 ريال
+MIX-033 rtl | القيمة ١٢٣٫٤٥ ريال
+MIX-034 rtl | المبلغ 1,250,000 ريال
+MIX-035 rtl | المبلغ ١٬٢٥٠٬٠٠٠ ريال
+MIX-036 rtl | درجة الحرارة -15
+MIX-037 rtl | معدل النمو +12
+MIX-038 rtl | نسبة الإنجاز ⟦95%⟧
+MIX-039 rtl | نسبة الإنجاز ٩٥٪
+MIX-040 rtl | تم إنجاز 3/4 المشروع
+MIX-041 rtl | من ⟦10⟧-⟦20⟧ مستخدم
+MIX-042 rtl | الإصدار 2.15.3
+MIX-043 rtl | اتصل على ⟦+966 50 123 4567⟧
+MIX-044 rtl | التاريخ ⟦2026-12-01⟧
+MIX-045 rtl | التاريخ ٠١/١٢/٢٠٢٦
+MIX-046 rtl | يبدأ الاجتماع الساعة ⟦10:30 AM⟧
+MIX-047 rtl | التكلفة ⟦$1,250.50⟧
+MIX-048 rtl | رقم الطلب ORD-2026-123
+MIX-049 rtl | يدعم النظام Windows 11 و Python 3.12
+MIX-050 rtl | الرياض، جدة، الدمام
+MIX-051 rtl | الرياض, جدة, الدمام
+MIX-052 rtl | هل النظام جاهز؟
+MIX-053 rtl | هل النظام جاهز?
+MIX-054 rtl | تم التنفيذ بنجاح!
+MIX-055 rtl | النتيجة: مكتمل
+MIX-056 rtl | النظام جاهز؛ يمكن البدء
+MIX-057 rtl | قال المستخدم "النظام ممتاز"
+MIX-058 rtl | اختر 'الإعدادات'
+MIX-059 rtl | اختر "Settings" للمتابعة
+MIX-060 rtl | اختر «إدارة المستخدمين»
+MIX-061 rtl | تشغيل/إيقاف
+MIX-062 rtl | النظام - الإصدار الجديد
+MIX-063 rtl | جاري التحميل...
+MIX-064 rtl | الناتج 5 + 3 = 8
+MIX-065 rtl | يجب أن تكون القيمة x >= 10
+MIX-066 rtl | السعر 100 $
+MIX-067 rtl | تابع #التقنية
+MIX-068 rtl | البريد user@example.com
+MIX-069 rtl | المتغير user_name
+MIX-070 rtl | هل تم تحديث النظام (Beta 2.5)؟
+MIX-071 rtl | قم بزيارة https://example.com/page?id=10
+MIX-072 rtl | افتح C:\Users\Admin\report.md
+MIX-073 rtl | افتح ⟦/home/user/report.md⟧
+MIX-074 rtl | الملف التقرير.json
+MIX-075 rtl | احفظ الملف بصيغة ⟦.yaml⟧
+MIX-076 rtl | استخدم ⟦getUser(id)⟧
+MIX-077 rtl | استخدم ⟦users[0]⟧
+MIX-078 rtl | مرحباً {userName}
+MIX-079 rtl | مرحباً {{user.name}}
+MIX-080 rtl | نفّذ ⟦npm install --save⟧
+MIX-081 rtl | استخدم ⟦\n⟧ للسطر الجديد
+MIX-082 rtl | استخدم ⟦[0-9]+⟧
+MIX-083 rtl | استخدم الوسم ⟦<div>⟧
+MIX-084 rtl | [الموقع الرسمي](https://example.com)
+MIX-085 rtl | استخدم `print("مرحبا")`
+MIX-086 rtl | استخدم ⟦$HOME⟧
+MIX-087 rtl | عنوان الخادم 192.168.1.100
+MIX-088 rtl | تم التنفيذ بنجاح ✅
+MIX-089 rtl | تم تحديث النظام (Python 3.12) بنسبة ⟦95%⟧ بتاريخ ⟦2026-12-01⟧.
+MIX-090 rtl | اختر [الإعدادات (Settings)] ثم اضغط "حفظ".
+MIX-091 rtl | تم إنشاء الملف (التقرير_v2.5.json) بنجاح.
+MIX-092 rtl | المبلغ الإجمالي (1,250.50 SAR) يشمل الضريبة (١٥٪).
+MIX-093 rtl | المستخدم (Ahmed - أحمد) لديه 3 صلاحيات.
+MIX-094 rtl | هل يدعم النظام [Python (3.12)] و JavaScript؟
+MIX-095 rtl | يرجى إدخال القيمة {user_id} (رقم المستخدم ١٢٣).
+MIX-096 rtl | تم حفظ الملف في ⟦C:\Reports\⟨التقرير⟩ (2026).md⟧
+MIX-097 ltr | System status: مكتمل (⟦95%⟧) — Ready
+MIX-098 rtl | مُحَمَّد يستخدم Python (الإصدار ٣٫١٢).
+MIX-099 rtl | تم التنفيذ (✅ Success) خلال 2.5 ثانية.
+MIX-100 rtl | النظام [الإصدار (Beta 2.5)] يدعم ١٠٠ مستخدم.

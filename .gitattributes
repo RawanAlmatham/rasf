@@ -1,0 +1,9 @@
+# Source files use LF on every operating system.
+* text=auto eol=lf
+
+# Test fixtures are byte-exact: Git must never touch their line endings,
+# byte-order marks or encodings.
+fixtures/** -text
+
+# The scenario pack is byte-exact too (encodings, line endings, invisible characters).
+scenarios/files/** -text

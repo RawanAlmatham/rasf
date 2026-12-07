@@ -1,0 +1,27 @@
+# Dependabot proposes updates; the Arabic regression tests decide whether we
+# accept them (decision D-002). Versions stay pinned exactly.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    versioning-strategy: increase
+    open-pull-requests-limit: 5
+    groups:
+      # CodeMirror updates get their own pull request so they can be judged
+      # on their own against the Arabic fixtures.
+      codemirror:
+        patterns: ['@codemirror/*', '@lezer/*', 'codemirror']
+      tauri:
+        patterns: ['@tauri-apps/*']
+      tooling:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

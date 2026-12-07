@@ -1,0 +1,41 @@
+{
+  "bundle": {
+    "fileAssociations": [
+      {
+        "ext": ["json"],
+        "name": "JSON",
+        "mimeType": "application/json",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["xml"],
+        "name": "XML",
+        "mimeType": "application/xml",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["yaml", "yml"],
+        "name": "YAML",
+        "mimeType": "application/yaml",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["md", "markdown"],
+        "name": "Markdown",
+        "mimeType": "text/markdown",
+        "role": "Editor",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["txt"],
+        "name": "Text",
+        "mimeType": "text/plain",
+        "role": "Editor",
+        "rank": "Alternate"
+      }
+    ]
+  }
+}

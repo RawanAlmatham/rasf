@@ -1,0 +1,52 @@
+name: Bug report
+description: Something shows or behaves wrongly, or a file changed when it should not have.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. You can write in English or Arabic.
+        If the problem is about a file's bytes changing, please attach the file (zipped, so nothing converts it).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a file containing ...
+        2. Put the caret ...
+        3. Press ...
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: The text involved
+      description: Paste the line or file content. Invisible characters may be lost when pasting; attach the file if they matter.
+      render: text
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Desktop app on Windows
+        - Desktop app on macOS
+        - Desktop app on Linux
+        - Browser demo
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+  - type: input
+    id: keyboard
+    attributes:
+      label: Keyboard layout or input method
+      placeholder: e.g. Arabic (101), Arabic (PC), switching with Alt+Shift

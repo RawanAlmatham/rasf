@@ -1,0 +1,23 @@
+{
+  "name": "@rasf/formats",
+  "version": "0.0.0",
+  "private": true,
+  "description": "One module per file format: JSON, XML, YAML, Markdown. No browser, no CodeMirror.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p test/tsconfig.json",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@rasf/core": "0.0.0",
+    "@lezer/common": "1.5.7",
+    "@lezer/json": "1.0.3",
+    "@lezer/markdown": "1.8.3",
+    "@lezer/xml": "1.0.6",
+    "@lezer/yaml": "1.0.4"
+  }
+}

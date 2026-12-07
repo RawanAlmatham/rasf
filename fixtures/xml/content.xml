@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- المملكة العربية السعودية -->
+<document lang="ar" title="نظام إدارة المشاريع Project Management">
+  <title>تم تطوير النظام باستخدام Python بنجاح</title>
+  <item id="1" label="النظام الجديد (New System) متاح الآن">تم تحديث النظام (Python 3.12) بنسبة 95% بتاريخ 2026-12-01.</item>
+  <item id="2" label="اختر &quot;Settings&quot; للمتابعة">المبلغ الإجمالي (1,250.50 SAR) يشمل الضريبة (١٥٪).</item>
+  <item id="3">القيمة &lt;اسم المستخدم&gt;</item>
+  <item id="4">استخدم الوسم &lt;div&gt;</item>
+  <item id="5">الناتج 5 + 3 = 8</item>
+  <item id="6">يجب أن تكون القيمة x &gt;= 10</item>
+  <!-- System status: مكتمل (95%) — Ready -->
+  <code><![CDATA[استخدم `print("مرحبا")` <المملكة العربية السعودية> & استخدم الوسم <div>]]></code>
+  <paragraph>النظام الجديد (الإصدار الأول) متاح الآن <b>يدعم النظام Python و JavaScript و SQL</b> تم التنفيذ بنجاح! <link href="https://example.com">[الموقع الرسمي](https://example.com)</link>.</paragraph>
+  <list>
+    <entry>الرياض، جدة، الدمام</entry>
+    <entry>عدد المستخدمين ١٢٣</entry>
+    <entry>التاريخ 2026-12-01</entry>
+    <entry>تم التنفيذ (✅ Success) خلال 2.5 ثانية.</entry>
+  </list>
+  <empty/>
+</document>
