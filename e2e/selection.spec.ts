@@ -355,6 +355,52 @@ test('SEL-10 typing over a selection of two pieces removes both and writes once'
   expect(await getText(page)).toBe('aعش def');
 });
 
+test('SEL-10b a paste over two pieces writes the pasted text once, whatever its lines', async ({
+  page,
+}) => {
+  await openPage(page);
+  await setText(page, MIXED, 'a.txt');
+  const start = await at(page, 1, 1);
+  const end = await at(page, 5, 1);
+  const y = (start.top + start.bottom) / 2;
+  // As many lines as pieces, and the lines the same: both are written.
+  // (One line was written: the edit alone cannot tell "-" from "-\n-".)
+  // A line break alone is written too (it was lost, and both pieces with it).
+  for (const pasted of ['-\n-', '\n', '-', 'x\ny\nz', '\n\n', 'سطر\nline']) {
+    await drag(page, start.left, end.left, y);
+    expect((await pieces(page)).length, pasted).toBe(2);
+    await pasteText(page, pasted);
+    expect(await getText(page), JSON.stringify(pasted)).toBe(`aع${pasted} def`);
+    // One caret, after the pasted text.
+    expect(await pieces(page)).toEqual([]);
+    expect(await getSelection(page)).toEqual({
+      anchor: 2 + pasted.length,
+      head: 2 + pasted.length,
+    });
+    // One step back takes the paste away and brings both pieces back.
+    await page.keyboard.press('Control+z');
+    expect(await getText(page)).toBe(MIXED);
+  }
+
+  // Pieces that touch (the caret stands where they meet): typing and a paste write once.
+  await setText(page, SENTENCE, 'a.txt');
+  const from = await at(page, 0, 1);
+  const shop = SENTENCE.indexOf('shop');
+  const to = await at(page, shop, -1);
+  await drag(page, from.left, to.left, (from.top + from.bottom) / 2);
+  const selected = await pieces(page);
+  expect(selected.length).toBeGreaterThan(1);
+  const removed = selected.reduce((sum, [a, b]) => sum + (b - a), 0);
+  await page.keyboard.type('X');
+  expect((await getText(page)).length).toBe(SENTENCE.length - removed + 1);
+  await page.keyboard.press('Control+z');
+  expect(await getText(page)).toBe(SENTENCE);
+  await drag(page, from.left, to.left, (from.top + from.bottom) / 2);
+  await pasteText(page, 'X\nX');
+  expect((await getText(page)).length).toBe(SENTENCE.length - removed + 3);
+  expect((await getText(page)).split('X\nX').length).toBe(2);
+});
+
 test('SEL-11 a triple click selects the line, without its line break', async ({ page }) => {
   await openPage(page);
   const text = `${SENTENCE}\nسطر ثان`;

@@ -18,7 +18,7 @@
 // several ranges of the editor's selection, but they are one selection:
 //   - copy and cut take the pieces in the order they are read (clipboard.ts);
 //   - typing or pasting over them removes them all and writes once, where
-//     the caret is;
+//     the caret is (a paste is written here, from the pasted text itself);
 //   - nothing else may leave several ranges behind: there are no multiple
 //     carets in this editor.
 //
@@ -397,47 +397,83 @@ const keys: KeyBinding[] = [
 // --- One selection, however many pieces ----------------------------------------------
 
 /**
- * Typing, Enter or a paste over a selection of several pieces: the editor
- * would write the text once per piece. All the pieces are removed and the
- * text is written once, in the piece the caret stands at.
+ * The edit that removes every piece of the selection and writes `text` once,
+ * in the piece the caret stands at.
+ */
+function replacePieces(state: EditorState, text: string, userEvent?: string): TransactionSpec {
+  const selection = state.selection;
+  const main = selection.main;
+  const insert = state.toText(text);
+  let before = 0;
+  for (const range of selection.ranges) {
+    if (range !== main && range.to <= main.from) before += range.to - range.from;
+  }
+  return {
+    changes: selection.ranges.map((range) =>
+      range === main
+        ? { from: range.from, to: range.to, insert }
+        : { from: range.from, to: range.to },
+    ),
+    selection: EditorSelection.cursor(main.from - before + insert.length, -1),
+    scrollIntoView: true,
+    annotations: swept.of(true),
+    ...(userEvent ? { userEvent } : {}),
+  };
+}
+
+/**
+ * Typing or Enter over a selection of several pieces: the editor would write
+ * the text once per piece. All the pieces are removed and the text is written
+ * once, in the piece the caret stands at.
  */
 function writeOnce(tr: Transaction): TransactionSpec | undefined {
   const selection = tr.startState.selection;
   const inserted: string[] = [];
   let matches = true;
   let index = 0;
+  // One by one: two pieces that touch are still two edits.
   tr.changes.iterChanges((fromA, toA, _fromB, _toB, text) => {
     const range = selection.ranges[index++];
     if (!range || range.from !== fromA || range.to !== toA) matches = false;
     inserted.push(text.toString());
-  });
+  }, true);
   if (!matches || index !== selection.ranges.length) return undefined;
   if (inserted.every((text) => text.length === 0)) return undefined;
-  // A paste of as many lines as there are pieces is dealt out one line per
-  // piece: put it together again.
+  // The same text in every piece is that text, once. Different texts are the
+  // lines of one text dealt out, one to each piece: put together again. (A
+  // paste never comes this way: see `pasteOnce`.)
   const same = inserted.every((text) => text === inserted[0]);
   const text = same ? (inserted[0] as string) : inserted.join(tr.startState.lineBreak);
-  const main = selection.main;
-  let before = 0;
-  for (const range of selection.ranges) if (range.to <= main.from) before += range.to - range.from;
-  const at = main.from - before + text.length;
-  const userEvent = tr.annotation(Transaction.userEvent);
-  return {
-    changes: selection.ranges.map((range) =>
-      range === main
-        ? { from: range.from, to: range.to, insert: text }
-        : { from: range.from, to: range.to },
-    ),
-    selection: EditorSelection.cursor(at, -1),
-    scrollIntoView: true,
-    ...(userEvent ? { userEvent } : {}),
-  };
+  return replacePieces(tr.startState, text, tr.annotation(Transaction.userEvent));
 }
+
+/**
+ * A paste over a selection of several pieces is written here, once.
+ *
+ * Left to the editor, a paste of as many lines as there are pieces is dealt
+ * out, one line to each piece, and the edit that reaches `writeOnce` no
+ * longer says what was pasted: "-" pasted over two pieces and "-
+-" pasted
+ * over them are the same edit, and a line break alone is an edit that writes
+ * nothing. So the text is taken from the paste itself.
+ */
+const pasteOnce = EditorView.domEventHandlers({
+  paste(event, view) {
+    const { state } = view;
+    const data = event.clipboardData;
+    if (state.selection.ranges.length <= 1 || state.readOnly || !data) return false;
+    let text = data.getData('text/plain') || data.getData('text/uri-list');
+    for (const filter of state.facet(EditorView.clipboardInputFilter)) text = filter(text, state);
+    event.preventDefault();
+    view.dispatch(replacePieces(state, text, 'input.paste'));
+    return true;
+  },
+});
 
 const oneSelection = EditorState.transactionFilter.of((tr) => {
   if (tr.docChanged && tr.startState.selection.ranges.length > 1 && !tr.annotation(swept)) {
     const once = writeOnce(tr);
-    if (once) return [{ ...once, annotations: swept.of(true) }];
+    if (once) return [once];
   }
   const selection = tr.newSelection;
   if (selection.ranges.length <= 1) return tr;
@@ -467,6 +503,7 @@ export const sweepSelection: Extension = [
   mouse,
   Prec.high(keymap.of(keys)),
   oneSelection,
+  pasteOnce,
   noDragOfPieces,
   selectionLayer(sweptEnds),
 ];
