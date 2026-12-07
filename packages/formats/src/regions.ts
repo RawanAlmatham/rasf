@@ -154,7 +154,51 @@ interface Run {
   readonly rtlOnly?: boolean;
 }
 
-function runAt(node: SyntaxNode, nodes: NodeTable, text: TextLike): Run | undefined {
+/**
+ * A row of neighbours that was read from one of them and holds no text: no
+ * run starts in it. A line of minified XML is thousands of such neighbours,
+ * and each of them used to read the same two hundred on each side again.
+ */
+interface Blank {
+  readonly blank: true;
+  /** The last neighbour read. */
+  last: SyntaxNode;
+  /** How many neighbours were read after the node the row is at now. */
+  ahead: number;
+  /** True when the row ends at `last`; false when only the limit stopped the reading. */
+  ended: boolean;
+}
+
+/** True if a node of a row is content with text in it. */
+function holdsText(node: SyntaxNode, nodes: NodeTable, text: TextLike): boolean {
+  return (
+    nodes[node.name]?.kind === 'content' &&
+    text.slice(node.from, Math.min(node.to, node.from + DIRECTION_SCAN_LIMIT)).trim().length > 0
+  );
+}
+
+/**
+ * Moves a blank row on to its next node, and reads as far ahead of that node
+ * as `runAt` would. False when text comes into reach: the node may start a
+ * run, and `runAt` must say.
+ *
+ * The neighbours behind the node were all read already, and hold no text.
+ */
+function stillBlank(row: Blank, nodes: NodeTable, text: TextLike): boolean {
+  row.ahead--;
+  while (!row.ended && row.ahead < MAX_JOINED) {
+    const next = row.last.nextSibling;
+    if (!next || !linked(row.last, next, nodes, text)) row.ended = true;
+    else if (holdsText(next, nodes, text)) return false;
+    else {
+      row.last = next;
+      row.ahead++;
+    }
+  }
+  return true;
+}
+
+function runAt(node: SyntaxNode, nodes: NodeTable, text: TextLike): Run | Blank | undefined {
   const rule = nodes[node.name];
   if (!rule) return undefined;
 
@@ -205,9 +249,16 @@ function runAt(node: SyntaxNode, nodes: NodeTable, text: TextLike): Run | undefi
     p = first.prevSibling;
   }
   let last = node;
-  for (let i = 0, n = last.nextSibling; i < MAX_JOINED && n && linked(last, n, nodes, text); i++) {
+  let ahead = 0;
+  let ended = false;
+  while (ahead < MAX_JOINED) {
+    const n = last.nextSibling;
+    if (!n || !linked(last, n, nodes, text)) {
+      ended = true;
+      break;
+    }
     last = n;
-    n = last.nextSibling;
+    ahead++;
   }
   // A run needs text. Tags with only gaps between them are not a sentence.
   let escapes: RegExp | undefined;
@@ -216,11 +267,9 @@ function runAt(node: SyntaxNode, nodes: NodeTable, text: TextLike): Run | undefi
     const r = nodes[n.name];
     if (r?.kind !== 'content') continue;
     escapes ??= r.escapes;
-    anyContent ||=
-      first === last ||
-      text.slice(n.from, Math.min(n.to, n.from + DIRECTION_SCAN_LIMIT)).trim().length > 0;
+    anyContent ||= first === last || holdsText(n, nodes, text);
   }
-  if (!anyContent) return undefined;
+  if (!anyContent) return { blank: true, last, ahead, ended };
 
   // A node that is not closed yet takes everything after it; the run has only
   // its first line.
@@ -345,14 +394,14 @@ function emitRun(
   // Left outside, it was drawn on the far side of a value that runs against
   // its line.
   if (b === run.to && !run.rtlOnly) {
-    const lineEnd = lineEndAt(text, run.to);
-    if (
-      lineEnd > b &&
-      lineEnd <= Math.min(to, b + TRAILING_SCAN) &&
-      text.slice(b, lineEnd).trim().length === 0
-    ) {
-      b = lineEnd;
-    }
+    // Only so far is looked at: the end of a long line is not searched for
+    // once for each of the thousands of pieces on it.
+    const limit = Math.min(to, b + TRAILING_SCAN, text.length);
+    const tail = text.slice(b, limit);
+    const lineBreak = tail.indexOf('\n');
+    const endsLine = limit === text.length || text.slice(limit, limit + 1) === '\n';
+    const lineEnd = lineBreak !== -1 ? b + lineBreak : endsLine ? limit : -1;
+    if (lineEnd > b && text.slice(b, lineEnd).trim().length === 0) b = lineEnd;
   }
   const slice = text.slice(a, b);
   const { atoms, holes, elements } = collect(run, nodes, a, b);
@@ -420,8 +469,12 @@ function eachRun(
   // Walks the children of `parent` that reach `low` or beyond.
   const walk = (parent: SyntaxNode, nodes: NodeTable, low: number): void => {
     const start = Math.max(low, parent.from, from);
+    // The row of neighbours with no text that the node before this one is in.
+    let row: Blank | undefined;
     for (let node = parent.childAfter(start - 1); node && !stop; node = node.nextSibling) {
       if (node.from > to) break;
+      const before = row;
+      row = undefined;
       if (node.to <= doneUntil && node.from < doneUntil) continue;
       const rule = nodes[node.name];
       if (!rule || (rule.kind === 'syntax' && !rule.inline)) {
@@ -433,11 +486,15 @@ function eachRun(
         walk(node, rule.format.nodes, low);
         continue;
       }
-      let run = runAt(node, nodes, text);
-      if (!run) {
+      // The next neighbour of a row that was read already: nothing to read again.
+      const inRow = before !== undefined && before.ahead > 0 && stillBlank(before, nodes, text);
+      const found = inRow ? before : runAt(node, nodes, text);
+      if (found && 'blank' in found) row = found;
+      if (!found || 'blank' in found) {
         if (rule.kind === 'nested') walk(node, nodes, low);
         continue;
       }
+      let run = found;
       // The start of this node was already given to a run that stopped
       // inside it (a node that is not closed yet): only the rest is new.
       if (run.from < doneUntil) run = { ...run, from: doneUntil };

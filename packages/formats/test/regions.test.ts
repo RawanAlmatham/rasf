@@ -516,6 +516,42 @@ describe('text sources and limits', () => {
     expect(tags).toHaveLength(count);
     expect(new Set(tags.map((r) => source.slice(r.from, r.to)))).toEqual(new Set(['<br/>']));
   });
+
+  // Minified XML: thousands of elements on one line with no text between
+  // them. No sentence is among them, and that is found without reading the
+  // neighbours of each one again.
+  it.each(['<i>نص</i>', '<i>نص</i> ', '<row a="1" b="نص"/>'])(
+    'a line of thousands of %s: each text by itself',
+    (element) => {
+      const count = 40_000;
+      const source = `<r>${element.repeat(count)}</r>`;
+      const tree = xml.parser?.parse(source);
+      const regions = quickly(() => findRegions(xml, tree, source));
+      const content = regions.filter((r) => r.kind === 'content' && r.direction === 'rtl');
+      expect(content).toHaveLength(count);
+      expect(new Set(content.map((r) => source.slice(r.from, r.to)))).toEqual(new Set(['نص']));
+      // A part of the line, as the editor asks for what is on screen.
+      const middle = Math.floor(source.length / 2);
+      const part = quickly(() => findRegions(xml, tree, source, middle, middle + 20_000));
+      expect(part).toEqual(regions.filter((r) => r.to >= middle && r.from <= middle + 20_000));
+    },
+  );
+
+  it('a row of elements is a sentence only when text is within reach of them', () => {
+    const row = (elements: number) => `<r>${'<br/>'.repeat(elements)}نص</r>`;
+    const sentence = (source: string, from?: number, to?: number) =>
+      regionsOf(xml, source, from, to)
+        .filter((r) => r.kind === 'content')
+        .map((r) => source.slice(r.from, r.to));
+    expect(sentence(row(3))).toEqual(['<br/><br/><br/>نص']);
+    // The text is far from the first elements: they are in no sentence, and
+    // the sentence still ends with the text.
+    const long = row(1000);
+    expect(sentence(long)).toHaveLength(1);
+    expect(sentence(long)[0]?.endsWith('<br/>نص')).toBe(true);
+    expect(regionsOf(xml, long, 0, 3 + 700 * 5)).toEqual([]);
+    expect(sentence(long, 3 + 950 * 5)).toEqual([`${'<br/>'.repeat(50)}نص`]);
+  });
 });
 
 describe('format registry', () => {
