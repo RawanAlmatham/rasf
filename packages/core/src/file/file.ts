@@ -26,6 +26,7 @@ import {
   countLineBreaks,
   joinLineEndings,
   splitLineEndings,
+  type LineEnding,
   type LineEndings,
 } from './line-endings.ts';
 import { firstInvalidUtf8 } from './utf8.ts';
@@ -41,6 +42,12 @@ export interface FileProfile {
    * information only: when saving, the text decides.
    */
   readonly trailingNewline: boolean;
+  /**
+   * The ending a new line break takes while the text has none to follow:
+   * chosen by a conversion, or the last ending of a text whose breaks were
+   * all removed. Without it, new breaks are LF.
+   */
+  readonly newLineEnding?: LineEnding;
 }
 
 export interface DecodedFile {

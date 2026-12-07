@@ -39,8 +39,6 @@ const isRtl = (ch: string): boolean => isRtlCodeUnit(ch.charCodeAt(0));
  *   the Unicode rules would for a Latin word: `+966 50 123 4567` is one unit.
  *   Backwards it does the same for Latin words, and for numbers that follow
  *   a Latin word (`Python 3.12 \n`).
- * - It does not go on across white space after punctuation: in `(95%) ok`
- *   the bracket ends it.
  * - It does not go on across white space after closing punctuation, or back
  *   across it before opening punctuation: in `(95%) ok` the bracket ends it.
  * - It never grows into another seed: two escapes or two tokens with a space

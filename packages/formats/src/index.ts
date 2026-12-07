@@ -5,9 +5,6 @@ import { text } from './text.ts';
 import { xml } from './xml.ts';
 import { yaml } from './yaml.ts';
 
-/** Name of the package. */
-export const packageName = '@rasf/formats';
-
 export type {
   ContentRule,
   FieldRule,

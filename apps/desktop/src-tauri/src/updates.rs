@@ -43,7 +43,7 @@ pub fn plugin<R: Runtime>() -> Option<tauri::plugin::TauriPlugin<R, tauri_plugin
 #[serde(rename_all = "camelCase")]
 pub struct Available {
     version: String,
-    /// The release notes, as written on the release.
+    /// The address of the release page, from the updater file.
     notes: Option<String>,
 }
 

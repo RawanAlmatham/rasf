@@ -5,7 +5,7 @@
 // and to draw a theme picker. Adding a theme is adding an entry here.
 //
 // Five families, each light and dark:
-//   rasf     the default: the colours of the app icon (deep navy, blues, amber)
+//   rasf     the default: the colours of the app icon (teal and amber on dark teal)
 //   paper    a sheet of paper: warm, quiet
 //   khuzama  lavender: the purple of the flower, the green of its stem
 //   sadu     Sadu weaving: red, black, white, with orange and green
@@ -525,8 +525,8 @@ const saduDark: DesignedTheme = {
 
 // --- Diriyah: the mud houses of Najd ------------------------------------------------------
 //
-// From two pictures: the old houses of Najd, built of mud
-// brick, and a mud citadel in full sun. Walls the colour of the earth they
+// The old houses of Najd, built of mud brick, and a mud citadel in full
+// sun. Walls the colour of the earth they
 // were made from, crowned along the roofline with stepped merlons painted
 // white with gypsum; small triangular openings; painted doors; palms behind.
 // The frame is the mud wall, plastered with mud and chopped straw, and under

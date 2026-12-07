@@ -68,7 +68,8 @@ export function convertEncoding(
 export function convertLineEndings(profile: FileProfile, ending: LineEnding): FileProfile {
   const count = countLineBreaks(profile.lineEndings);
   if (lineEndingKind(profile.lineEndings) === ending) return profile;
-  return { ...profile, lineEndings: count === 0 ? [] : [{ ending, count }] };
+  // With no line breaks yet, the choice still holds for the ones typed later.
+  return { ...profile, lineEndings: count === 0 ? [] : [{ ending, count }], newLineEnding: ending };
 }
 
 /** The one ending all line breaks use, 'mixed', or undefined when there are no line breaks. */

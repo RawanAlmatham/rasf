@@ -46,11 +46,10 @@ import type { ContentRule, FormatModule, NestedRule, NodeTable, TextLike } from 
 
 /**
  * How far into a content node or a line we look for its first strong
- * character. Past this it is taken as left to right. Reviewed:
- * the search stops at the first letter, so the limit is reached only by
- * content that starts with this many digits, spaces or symbols. It bounds the
- * work per region on every redraw (three slices of 1, 8 and 64 thousand
- * characters at most), which is what keeps huge values cheap.
+ * character. Past this it is taken as left to right. The search stops at
+ * the first letter, so the limit is reached only by content that starts with
+ * this many digits, spaces or symbols. It bounds the work per region on every
+ * redraw, which is what keeps huge values cheap.
  */
 export const DIRECTION_SCAN_LIMIT = ORDER_SCAN_LIMIT;
 

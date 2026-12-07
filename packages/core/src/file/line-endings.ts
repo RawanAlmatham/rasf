@@ -87,12 +87,14 @@ function sliceRuns(endings: LineEndings, from: number, to: number, into: LineEnd
  * @param fromLine  zero-based line where the edit starts
  * @param removedBreaks  line breaks the edit removes, starting with the break that ends `fromLine`
  * @param insertedBreaks  line breaks in the inserted text
+ * @param fallback  the ending of new breaks when there is no neighbour to follow
  */
 export function spliceLineEndings(
   endings: LineEndings,
   fromLine: number,
   removedBreaks: number,
   insertedBreaks: number,
+  fallback: LineEnding = DEFAULT_LINE_ENDING,
 ): LineEndingRun[] {
   const total = countLineBreaks(endings);
   if (fromLine < 0 || removedBreaks < 0 || insertedBreaks < 0 || fromLine + removedBreaks > total) {
@@ -101,7 +103,7 @@ export function spliceLineEndings(
     );
   }
   const inherited =
-    lineEndingAt(endings, fromLine) ?? lineEndingAt(endings, fromLine - 1) ?? DEFAULT_LINE_ENDING;
+    lineEndingAt(endings, fromLine) ?? lineEndingAt(endings, fromLine - 1) ?? fallback;
   const out: LineEndingRun[] = [];
   sliceRuns(endings, 0, fromLine, out);
   appendRun(out, inherited, insertedBreaks);

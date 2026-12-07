@@ -58,7 +58,7 @@ export function fieldsIn(
 }
 
 /** The field that holds everything from `from` to `to`, its two ends included. */
-export function fieldAround(
+function fieldAround(
   state: EditorState,
   format: FormatModule,
   from: number,

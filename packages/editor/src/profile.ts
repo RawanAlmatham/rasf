@@ -22,6 +22,8 @@ export const setProfile = StateEffect.define<FileProfile>();
 
 function applyChanges(profile: FileProfile, tr: Transaction): FileProfile {
   let endings = profile.lineEndings;
+  // What new breaks become when the text has none left to follow.
+  let fallback = profile.newLineEnding;
   let changed = false;
   tr.changes.iterChanges((fromA, toA, fromB, _toB, inserted) => {
     const removedBreaks =
@@ -32,10 +34,16 @@ function applyChanges(profile: FileProfile, tr: Transaction): FileProfile {
     // this change are already final: its line number in the new document is
     // its index in the list we are building.
     const fromLine = tr.newDoc.lineAt(fromB).number - 1;
-    endings = spliceLineEndings(endings, fromLine, removedBreaks, insertedBreaks);
+    const before = endings;
+    endings = spliceLineEndings(endings, fromLine, removedBreaks, insertedBreaks, fallback);
+    const last = before[before.length - 1];
+    if (endings.length === 0 && last) fallback = last.ending;
     changed = true;
   });
-  return changed ? { ...profile, lineEndings: endings } : profile;
+  if (!changed) return profile;
+  return fallback === undefined
+    ? { ...profile, lineEndings: endings }
+    : { ...profile, lineEndings: endings, newLineEnding: fallback };
 }
 
 export const profileField = StateField.define<FileProfile>({

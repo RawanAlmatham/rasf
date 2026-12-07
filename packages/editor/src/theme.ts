@@ -51,7 +51,7 @@ function colours(theme: EditorTheme): Record<string, Record<string, string>> {
       borderColor: `color-mix(in srgb, ${e.accent} 40%, transparent)`,
     },
     // The matching bracket: a soft tint behind both, nothing else. A bracket
-    // with no partner gets no mark here; flags are a later milestone.
+    // with no partner gets no mark here; problems are shown by the flags.
     '&.cm-focused .cm-matchingBracket': { backgroundColor: e.bracketMatch, borderRadius: '3px' },
     '&.cm-focused .cm-nonmatchingBracket': { backgroundColor: 'transparent', color: 'inherit' },
     '.cm-specialChar, .rasf-invisible': { color: s.number },
@@ -242,12 +242,12 @@ export const baseLook: Extension = EditorView.theme({
     content: '"\\200F"',
   },
   '.cm-line.rasf-line-rtl:not(:has(> br:only-child))::after': { content: '"\\200F"' },
-  // A line moved to a side starts exactly where the other lines of that side
-  // start: the room on its two sides is that of the editor, not of its own order.
   // A selection of several pieces has one caret: the main one. (Written as
   // the editor writes its own rule for a focused caret, or that one wins.)
   '&.cm-focused > .cm-scroller > .cm-cursorLayer .cm-cursor-secondary': { display: 'none' },
   '.cm-cursor-secondary': { display: 'none' },
+  // A line moved to a side starts exactly where the other lines of that side
+  // start: the room on its two sides is that of the editor, not of its own order.
   '.rasf-side-left': { textAlign: 'left' },
   '.rasf-side-right': { textAlign: 'right' },
   '&[dir="ltr"] .cm-line.rasf-side-left': { paddingLeft: '8px', paddingRight: '16px' },

@@ -1,5 +1,4 @@
-// Highlighted ranges on top of the text: search matches now, diagnostics
-// later. A mark is drawn inside a direction region and can start or end in
+// Highlighted ranges on top of the text, such as search matches. A mark is drawn inside a direction region and can start or end in
 // the middle of a word; Arabic letters must stay joined across its edges.
 
 import { StateEffect, StateField } from '@codemirror/state';

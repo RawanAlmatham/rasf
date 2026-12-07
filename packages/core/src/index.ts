@@ -1,6 +1,3 @@
-/** Name of the package. */
-export const packageName = '@rasf/core';
-
 export {
   decodeFile,
   encodeFile,

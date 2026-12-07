@@ -62,26 +62,6 @@ fn header<'a>(request: &'a Request<'_>, name: &str) -> Option<&'a str> {
     request.headers().get(name).and_then(|v| v.to_str().ok())
 }
 
-/// Undoes encodeURIComponent, for text the page sends in a header.
-fn percent_decode(text: &str) -> String {
-    let bytes = text.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    let hex = |b: u8| (b as char).to_digit(16).map(|d| d as u8);
-    while i < bytes.len() {
-        if bytes[i] == b'%' && i + 2 < bytes.len() {
-            if let (Some(high), Some(low)) = (hex(bytes[i + 1]), hex(bytes[i + 2])) {
-                out.push(high * 16 + low);
-                i += 3;
-                continue;
-            }
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
 // --- Files -------------------------------------------------------------------
 
 /// Registers a file the user chose and puts it at the top of the recent files.
@@ -410,7 +390,7 @@ async fn save_recovery(
         return Err(failed("Expected the content as raw bytes"));
     };
     let slot = header(&request, "x-slot").ok_or_else(|| failed("No slot"))?;
-    let name = percent_decode(header(&request, "x-name").unwrap_or(""));
+    let name = outside::percent_decode(header(&request, "x-name").unwrap_or(""));
     let path = match header(&request, "x-file-id") {
         Some(id) => Some(
             files
@@ -736,9 +716,12 @@ mod tests {
 
     #[test]
     fn header_text_is_decoded() {
-        assert_eq!(percent_decode("%D9%85%D9%84%D9%81.json"), "ملف.json");
-        assert_eq!(percent_decode("a%20b"), "a b");
-        assert_eq!(percent_decode("100%"), "100%");
-        assert_eq!(percent_decode("%zz"), "%zz");
+        assert_eq!(
+            outside::percent_decode("%D9%85%D9%84%D9%81.json"),
+            "ملف.json"
+        );
+        assert_eq!(outside::percent_decode("a%20b"), "a b");
+        assert_eq!(outside::percent_decode("100%"), "100%");
+        assert_eq!(outside::percent_decode("%zz"), "%zz");
     }
 }

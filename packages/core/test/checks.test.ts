@@ -188,6 +188,7 @@ describe('explicit conversion', () => {
     expect(lineEndingKind([])).toBeUndefined();
     expect(convertLineEndings(lf, LF)).toBe(lf);
     expect(convertLineEndings(newFileProfile(), CRLF).lineEndings).toEqual([]);
+    expect(convertLineEndings(newFileProfile(), CRLF).newLineEnding).toBe(CRLF);
   });
 
   it('compares profiles by what they write', () => {

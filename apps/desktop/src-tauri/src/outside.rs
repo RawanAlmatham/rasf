@@ -72,8 +72,9 @@ fn launcher(address: &str) -> Command {
     command
 }
 
-/// Undoes the `%20` of an address written in a file.
-fn unescape(text: &str) -> String {
+/// Undoes percent escapes (`%20`): of an address written in a file, and of
+/// text the page sends in a header (encodeURIComponent).
+pub fn percent_decode(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let hex = |b: u8| (b as char).to_digit(16).map(|d| d as u8);
@@ -115,7 +116,7 @@ pub fn picture_beside(file: &Path, written: &str) -> Option<PathBuf> {
             return None;
         }
     }
-    let name = unescape(name);
+    let name = percent_decode(name);
     // Only a place relative to the file's folder (D-065). A rooted path or a
     // drive would leave it, and a network address (\\host\share\a.png) would
     // make Windows connect to that machine and offer the user's credentials.

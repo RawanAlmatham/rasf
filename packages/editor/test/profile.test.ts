@@ -84,6 +84,18 @@ describe('line endings follow edits (D-012)', () => {
     expect(save(edit(empty, { from: 0, insert: 'x\ny' }))).toBe('x\ny');
   });
 
+  it('keeps a chosen ending in a file that has no line breaks yet', () => {
+    const empty = stateFor('', { ...profileWith(), newLineEnding: CRLF });
+    expect(save(edit(empty, { from: 0, insert: 'a\nb' }))).toBe('a\r\nb');
+  });
+
+  it('remembers the ending when every line break is deleted, for the next one typed', () => {
+    const crlf = stateFor('a\nb', profileWith(CRLF));
+    const joined = edit(crlf, { from: 1, to: 2 });
+    expect(save(joined)).toBe('ab');
+    expect(save(edit(joined, { from: 1, insert: '\n' }))).toBe('a\r\nb');
+  });
+
   it('removes exactly the endings of the deleted breaks', () => {
     expect(save(edit(start(), { from: 1, to: 2 }))).toBe('ab\nc\rd');
     expect(save(edit(start(), { from: 3, to: 4 }))).toBe('a\r\nbc\rd');

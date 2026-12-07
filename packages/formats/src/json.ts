@@ -14,7 +14,7 @@ import type { Flag, FlagCode } from '@rasf/core';
 import type { SyntaxNode, Tree } from '@lezer/common';
 
 // A JSON string, as a value or as a key: the text between the quotes is
-// content. Escape sequences (\n, \", ا) are kept left to right.
+// content. Escape sequences (\n, \", \u0627) are kept left to right.
 const string: ContentRule = {
   kind: 'content',
   open: ['"'],

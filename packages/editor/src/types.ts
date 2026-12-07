@@ -1,7 +1,7 @@
 // Small public types that belong to no single module. Nothing here may
 // import CodeMirror: these types are part of the package's public interface.
 
-/** A stretch of the text to highlight (a search match, later a diagnostic). */
+/** A stretch of the text to highlight (a search match). */
 export interface MarkRange {
   readonly from: number;
   readonly to: number;

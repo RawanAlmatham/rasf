@@ -79,7 +79,13 @@ import {
   unfoldEverything,
   unfoldHere,
 } from './folding.ts';
-import { diagnostics, flagNotes, flagsOnCaretLine, setDiagnostics } from './diagnostics.ts';
+import {
+  diagnostics,
+  flagInPlace,
+  flagNotes,
+  flagsOnCaretLine,
+  setDiagnostics,
+} from './diagnostics.ts';
 import { directionModeSetting, sideRule } from './direction.ts';
 import { fieldsIn, fieldsRefused, fieldsView } from './fields.ts';
 import { DEFAULT_FONTS, fontStyle, type EditorFonts } from './fonts.ts';
@@ -150,12 +156,12 @@ export interface EditorOptions {
   readonly lineHeight?: number;
   /** Wrap lines that are longer than the window. Default: yes. */
   readonly wrapLines?: boolean;
+  /** What decides the side of a line in Auto mode (decision D-059). Default: its reading order. */
+  readonly sideRule?: SideRule;
   /**
    * Add the closing bracket or quote when an opening one is typed in the
    * structure of a file (decision D-033). Default: yes. Never inside text.
    */
-  /** What decides the side of a line in Auto mode (decision D-059). Default: its reading order. */
-  readonly sideRule?: SideRule;
   readonly pairBrackets?: boolean;
   /** Which digits typing gives (decision D-055). Default: the keyboard's own. */
   readonly typedDigits?: TypedDigits;
@@ -553,6 +559,7 @@ export class RasfEditor {
     const fix = flag.fix;
     const length = this.#view.state.doc.length;
     if (!fix || fix.length === 0) return false;
+    if (!flagInPlace(this.#view.state, flag)) return false;
     if (fix.some((edit) => edit.from < 0 || edit.to > length || edit.from > edit.to)) return false;
     this.replaceRanges(fix);
     return true;
@@ -845,7 +852,6 @@ export class RasfEditor {
     this.#view.dispatch({ effects: this.#flag.reconfigure(caretFlagShown.of(show)) });
   }
 
-  /** The name a screen reader gives the text area. */
   /**
    * The Fields view (decision D-069): the values of a JSON, YAML or XML file
    * are boxes, and typing is taken inside a box only. Display and keyboard
@@ -883,6 +889,7 @@ export class RasfEditor {
     return this.#fieldsRefused.add(listener);
   }
 
+  /** The name a screen reader gives the text area. */
   setLabel(label: string): void {
     if (label === this.#label) return;
     this.#label = label;
@@ -927,7 +934,13 @@ export class RasfEditor {
   }
 
   select(anchor: number, head: number = anchor): void {
-    this.#view.dispatch({ selection: EditorSelection.single(anchor, head), scrollIntoView: true });
+    // A place from a list that is a moment old can lie past a shortened text.
+    const length = this.#view.state.doc.length;
+    const clamp = (pos: number) => Math.max(0, Math.min(pos, length));
+    this.#view.dispatch({
+      selection: EditorSelection.single(clamp(anchor), clamp(head)),
+      scrollIntoView: true,
+    });
   }
 
   /**
@@ -1066,7 +1079,7 @@ export class RasfEditor {
     scroller.scrollTop += block.top + part * block.height - top;
   }
 
-  // --- Inspection (tests, and later the status bar and inspector) -----------
+  // --- Inspection (for tests and the host) ---------------------------------
 
   /** Line and column of a text position, both counted from 1. The column counts UTF-16 units. */
   position(offset: number): TextPosition {

@@ -216,6 +216,27 @@ export function flagsOnCaretLine(state: EditorState): Flag[] {
   return out;
 }
 
+/**
+ * Whether a flag's characters are still where they were found. A list of
+ * flags kept outside the editor can be a moment old; a fix from it must not
+ * land on other text. A flag that covers no characters has no mark to check
+ * and counts as in place.
+ */
+export function flagInPlace(state: EditorState, flag: Flag): boolean {
+  if (flag.from < 0 || flag.to > state.doc.length || flag.from > flag.to) return false;
+  if (flag.from === flag.to) return true;
+  let found = false;
+  state.field(diagnosticsField).marks.between(flag.from, flag.to, (from, to, mark) => {
+    const marked = (mark.spec as { flag?: Flag }).flag;
+    if (marked && from === flag.from && to === flag.to && marked.code === flag.code) {
+      found = true;
+      return false;
+    }
+    return undefined;
+  });
+  return found;
+}
+
 /** The marks, the column of signs beside the line numbers, and the words beside the caret's line. */
 export const diagnostics: Extension = [
   diagnosticsField,
