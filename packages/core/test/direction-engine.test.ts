@@ -463,6 +463,105 @@ describe('contentRegions', () => {
   });
 });
 
+// A line can be very long: a row of dots, a minified file, thousands of
+// escapes. The work must grow with the length of the line and not with its
+// square: each of these took seconds, and the window stood still that long.
+describe('very long lines', () => {
+  const LONG = 200_000;
+  const MANY = 20_000;
+
+  /** The result of `work`, which must not take longer than a text of this size may. */
+  const quickly = <T>(work: () => T): T => {
+    const start = performance.now();
+    const result = work();
+    expect(performance.now() - start).toBeLessThan(2000);
+    return result;
+  };
+
+  it.each(['.', '!', ')', '(', '"', '<', ']'])(
+    'a token before a long row of %s: the row is given back to the sentence',
+    (ch) => {
+      expect(quickly(() => tokens(`${AR} -15${ch.repeat(LONG)}`))).toEqual(['-15']);
+      expect(quickly(() => tokens(`${AR} x${ch.repeat(LONG)}`))).toEqual([]);
+    },
+  );
+
+  it('a token inside a long row of brackets, with partners and without', () => {
+    const half = LONG / 2;
+    expect(quickly(() => tokens(`${AR} ${'('.repeat(half)}-15${')'.repeat(half)}`))).toEqual([
+      '-15',
+    ]);
+    expect(quickly(() => tokens(`${AR} ${'(['.repeat(half)}-15${'])'.repeat(half)}`))).toEqual([
+      '-15',
+    ]);
+    // Opening brackets of one kind and closing ones of another: no pair at all.
+    expect(quickly(() => tokens(`${AR} ${'('.repeat(half)}-15${']'.repeat(half)}`))).toEqual([
+      '-15',
+    ]);
+    // The pairs inside the run stay in it.
+    const calls = 'f(x)'.repeat(MANY);
+    expect(quickly(() => tokens(`${AR} ${calls}.`))).toEqual([calls]);
+  });
+
+  it('a long word that only looks like the start of an address', () => {
+    const spans = (text: string) => technicalSpans(text).map((s) => text.slice(s.from, s.to));
+    const dotted = 'a.'.repeat(LONG / 2);
+    // No "://" after it and no "@": not an address, however many letters could start one.
+    expect(quickly(() => spans(`${AR} ${dotted} / @`))).toEqual([]);
+    expect(quickly(() => spans(`${AR} ${'.'.repeat(LONG)} / @`))).toEqual([]);
+    expect(quickly(() => spans(`${AR} ${'a@'.repeat(LONG / 2)} www.`))).toEqual([]);
+    // With them it is one, from its first letter.
+    expect(quickly(() => spans(`${AR} ${dotted}://x`))).toEqual([`${dotted}://x`]);
+    expect(quickly(() => spans(`${AR} ${dotted}a@example.com`))).toEqual([
+      `${dotted}a@example.com`,
+    ]);
+    // The punctuation after an address is the sentence's, a long row of it too.
+    expect(quickly(() => spans(`${AR} /home/sara${'.'.repeat(LONG)}`))).toEqual(['/home/sara']);
+    expect(quickly(() => spans(`${AR} www.example.com${')'.repeat(LONG)}`))).toEqual([
+      'www.example.com',
+    ]);
+  });
+
+  it('thousands of escapes that touch each other through letters are one unit', () => {
+    const piece = `${AR} ${'ab\\n'.repeat(MANY)}`;
+    const inline = Array.from({ length: MANY }, (_, i) => ({
+      from: AR.length + 1 + i * 4 + 2,
+      to: AR.length + 1 + i * 4 + 4,
+    }));
+    const regions = quickly(() => findUnits(piece, 0, inline, true));
+    expect(regions.filter((r) => r.kind === 'unit')).toEqual([
+      { from: AR.length + 1, to: piece.length, kind: 'unit', direction: 'ltr' },
+    ]);
+    expect(regions.filter((r) => r.kind === 'part')).toHaveLength(MANY);
+  });
+
+  it('thousands of tokens, ranges and escapes on one line', () => {
+    expect(quickly(() => units(`${AR} ${'95% '.repeat(MANY)}`))).toHaveLength(MANY);
+    expect(quickly(() => units(`${AR} ${'10-20 '.repeat(MANY)}`))).toHaveLength(2 * MANY);
+    // A row of dots before the escapes is read once, not once for each escape.
+    const piece = `${AR} ${'.'.repeat(LONG)}${'\\n.'.repeat(MANY)}`;
+    const first = AR.length + 1 + LONG;
+    const inline = Array.from({ length: MANY }, (_, i) => ({
+      from: first + i * 3,
+      to: first + i * 3 + 2,
+    }));
+    expect(
+      quickly(() => findUnits(piece, 0, inline, true)).filter((r) => r.kind === 'unit'),
+    ).toEqual([{ from: first, to: piece.length - 1, kind: 'unit', direction: 'ltr' }]);
+  });
+
+  it('thousands of tags on one line, with partners and without', () => {
+    const open = '<a>'.repeat(MANY);
+    // No closing tag has a partner: the tags stand as one unit, with no element.
+    const loose = `${AR} ${open}${'</b>'.repeat(MANY)}`;
+    expect(quickly(() => units(loose))).toEqual([loose.slice(AR.length + 1)]);
+    const nested = `${AR} ${open}x${'</a>'.repeat(MANY)}`;
+    expect(quickly(() => units(nested))).toEqual([nested.slice(AR.length + 1)]);
+    const row = `${AR} ${'<b>x</b> '.repeat(MANY)}`;
+    expect(quickly(() => units(row))).toHaveLength(MANY);
+  });
+});
+
 describe('mergeSpans', () => {
   it('sorts spans and joins those that touch or overlap', () => {
     expect(

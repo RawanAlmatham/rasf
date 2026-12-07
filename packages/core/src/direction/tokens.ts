@@ -60,17 +60,79 @@ const TAG = /<\/?[A-Za-z][A-Za-z0-9:._-]*(?:\s[^<>\u0590-\u08ff\ufb1d-\ufdff\ufe
 
 // A path or an address: a drive (C:\), a scheme (https://) or a root (/home/…)
 // and everything up to the next white space, Arabic names included.
-const PATH_BODY = '[^\\s<>"\'|]*';
-const PATH = new RegExp(
-  '(?<![\\p{L}\\p{N}])[A-Za-z]:[\\\\/]' +
-    PATH_BODY +
-    '|(?<![\\p{L}\\p{N}])[A-Za-z][A-Za-z0-9+.-]*://' +
-    PATH_BODY +
-    '|(?<![^\\s"\'(=:])/[^\\s/<>"\'|]+/' +
-    PATH_BODY,
-  'gu',
-);
-const PATH_TAIL = /[)\]}.,;:!?،؛؟»”’]+$/u;
+//
+//   a drive:   [A-Za-z]:[\\/]…              not after a letter or a digit
+//   a scheme:  [A-Za-z][A-Za-z0-9+.-]*://…  not after a letter or a digit
+//   a root:    /name/…                      at the start, or after white space or " ' ( = :
+//
+// As one pattern this was slow on a long word that only looks like the start
+// of one: in "a.a.a.a…" every letter could open a scheme, and each try read
+// to the end of the word. So the places where one can start are found by a
+// pattern, and what follows is read here, a long word once.
+const PATH_START = /(?<![\p{L}\p{N}])[A-Za-z]|(?<![^\s"'(=:])\//gu;
+const PATH_BODY = /[^\s<>"'|]*/uy;
+const ROOT_NAME = /[^\s/<>"'|]+\//uy;
+const PATH_TAIL = ')]}.,;:!?،؛؟»”’';
+
+/** A character of the name of a scheme: a Latin letter, a digit, or + . - */
+const inScheme = (code: number): boolean =>
+  (code >= 0x61 && code <= 0x7a) ||
+  (code >= 0x41 && code <= 0x5a) ||
+  (code >= 0x30 && code <= 0x39) ||
+  code === 0x2b ||
+  code === 0x2d ||
+  code === 0x2e;
+
+/**
+ * Calls `visit` for each path or address in `text`, in order, with where it
+ * starts and where it ends (see `pathSpanEnd`). The next one is looked for
+ * after that end.
+ */
+function eachPath(text: string, visit: (from: number, to: number) => void): void {
+  // The stretch of scheme characters last read, and whether "://" follows it.
+  // Every place inside it shares its end, so it is read once.
+  let wordFrom = 0;
+  let wordTo = 0;
+  let wordIsScheme = false;
+  for (let pos = 0; ;) {
+    PATH_START.lastIndex = pos;
+    const start = PATH_START.exec(text);
+    if (!start) return;
+    const from = start.index;
+    let body = -1;
+    if (start[0] === '/') {
+      ROOT_NAME.lastIndex = from + 1;
+      if (ROOT_NAME.test(text)) body = ROOT_NAME.lastIndex;
+    } else if (text.charAt(from + 1) === ':' && /[\\/]/.test(text.charAt(from + 2))) {
+      body = from + 3;
+    } else {
+      if (from < wordFrom || from >= wordTo) {
+        wordFrom = from;
+        wordTo = from + 1;
+        while (inScheme(text.charCodeAt(wordTo))) wordTo++;
+        wordIsScheme = text.startsWith('://', wordTo);
+      }
+      if (wordIsScheme) body = wordTo + 3;
+    }
+    if (body === -1) {
+      pos = from + 1;
+      continue;
+    }
+    PATH_BODY.lastIndex = body;
+    PATH_BODY.test(text);
+    const end = PATH_BODY.lastIndex;
+    const to = pathSpanEnd(text, from, end);
+    visit(from, to);
+    pos = Math.max(end, to);
+  }
+}
+
+/** Where `text[from, to)` ends without the closing punctuation at its end. */
+function withoutTail(text: string, from: number, to: number): number {
+  let end = to;
+  while (end > from && PATH_TAIL.includes(text.charAt(end - 1))) end--;
+  return end;
+}
 
 const OPENERS = '([{<';
 const CLOSERS = ')]}>';
@@ -83,30 +145,39 @@ export function hasRtl(text: string): boolean {
 const isAlnum = (ch: string): boolean => ALNUM.test(ch) && !isRtlCodeUnit(ch.charCodeAt(0));
 const inRun = (ch: string): boolean => isAlnum(ch) || SYMBOL.test(ch);
 
+/** In the list of partners: a bracket with no partner, and a character that is no bracket. */
+const ALONE = -1;
+const NO_BRACKET = -2;
+
 /**
- * For each bracket in the run, the index of its partner, or -1 if it has none.
- * Other characters get undefined.
+ * For each bracket in text[from, to), the place of its partner counted from
+ * `from`, or ALONE if it has none. Other characters get NO_BRACKET. Undefined
+ * when there is no bracket at all.
+ *
+ * A closing bracket takes the nearest opening one of its kind that is still
+ * open; the ones opened after that one were never closed. One list of open
+ * brackets per kind, so that a long row of brackets is read once.
  */
-function pairBrackets(run: string): (number | undefined)[] {
-  const partner: (number | undefined)[] = new Array<number | undefined>(run.length).fill(undefined);
-  const open: number[] = [];
-  for (let i = 0; i < run.length; i++) {
-    const ch = run.charAt(i);
-    if (OPENERS.includes(ch)) {
-      partner[i] = -1;
-      open.push(i);
-    } else if (CLOSERS.includes(ch)) {
-      partner[i] = -1;
-      const want = OPENERS.charAt(CLOSERS.indexOf(ch));
-      for (let k = open.length - 1; k >= 0; k--) {
-        const at = open[k] as number;
-        if (run.charAt(at) === want) {
-          partner[i] = at;
-          partner[at] = i;
-          open.length = k;
-          break;
-        }
-      }
+function pairBrackets(text: string, from: number, to: number): Int32Array | undefined {
+  let partner: Int32Array | undefined;
+  const open: number[][] = [[], [], [], []];
+  for (let i = from; i < to; i++) {
+    const ch = text.charAt(i);
+    const opener = OPENERS.indexOf(ch);
+    const closer = opener === -1 ? CLOSERS.indexOf(ch) : -1;
+    if (opener === -1 && closer === -1) continue;
+    partner ??= new Int32Array(to - from).fill(NO_BRACKET);
+    partner[i - from] = ALONE;
+    if (opener !== -1) {
+      (open[opener] as number[]).push(i - from);
+      continue;
+    }
+    const at = (open[closer] as number[]).pop();
+    if (at === undefined) continue;
+    partner[i - from] = at;
+    partner[at] = i - from;
+    for (const kind of open) {
+      while (kind.length > 0 && (kind[kind.length - 1] as number) > at) kind.pop();
     }
   }
   return partner;
@@ -128,27 +199,34 @@ function trimRun(
   let b = to;
   if (gluedBefore) while (a < b && !isAlnum(text.charAt(a))) a++;
   if (gluedAfter) while (b > a && !isAlnum(text.charAt(b - 1))) b--;
+  // The brackets are paired once. What is taken away below is a character
+  // that is no bracket, a bracket with no partner, or a pair at the two ends:
+  // none of these changes the partner of a bracket that stays. Pairing again
+  // after each character made a long row of dots cost its length squared.
+  const start = a;
+  const partner = pairBrackets(text, a, b);
+  const partnerAt = (index: number): number =>
+    partner ? (partner[index - start] as number) : NO_BRACKET;
   for (let changed = true; changed && a < b;) {
     changed = false;
-    const partner = pairBrackets(text.slice(a, b));
     const first = text.charAt(a);
     const last = text.charAt(b - 1);
-    const firstPartner = partner[0];
-    const lastPartner = partner[b - a - 1];
+    const firstPartner = partnerAt(a);
+    const lastPartner = partnerAt(b - 1);
     if (QUOTE.test(first)) {
       a++;
       changed = true;
-    } else if (firstPartner !== undefined && (CLOSERS.includes(first) || firstPartner === -1)) {
+    } else if (firstPartner !== NO_BRACKET && (CLOSERS.includes(first) || firstPartner === ALONE)) {
       a++;
       changed = true;
-    } else if (firstPartner === b - a - 1 && b - a > 1) {
+    } else if (firstPartner === b - 1 - start && b - a > 1) {
       a++;
       b--;
       changed = true;
     } else if (QUOTE.test(last) || SENTENCE_END.test(last)) {
       b--;
       changed = true;
-    } else if (lastPartner !== undefined && (OPENERS.includes(last) || lastPartner === -1)) {
+    } else if (lastPartner !== NO_BRACKET && (OPENERS.includes(last) || lastPartner === ALONE)) {
       b--;
       changed = true;
     }
@@ -228,16 +306,9 @@ export function findTags(text: string): Span[] {
 export function findPaths(text: string): Span[] {
   if (!hasRtl(text) || !/[\\/]/.test(text)) return [];
   const out: Span[] = [];
-  PATH.lastIndex = 0;
-  for (let m = PATH.exec(text); m; m = PATH.exec(text)) {
-    if (m[0].length === 0) {
-      PATH.lastIndex++;
-      continue;
-    }
-    const to = pathSpanEnd(text, m.index, m[0]);
-    if (to > PATH.lastIndex) PATH.lastIndex = to;
-    if (hasRtl(text.slice(m.index, to))) out.push({ from: m.index, to });
-  }
+  eachPath(text, (from, to) => {
+    if (hasRtl(text.slice(from, to))) out.push({ from, to });
+  });
   return out;
 }
 
@@ -260,11 +331,10 @@ function pathEnd(text: string, from: number, end: number): number {
   return more ? end + more[0].length : end;
 }
 
-/** The end of a path matched as `found` at `from`: without closing punctuation, with a spaced file name. */
-function pathSpanEnd(text: string, from: number, found: string): number {
-  const end = from + found.length;
+/** The end of a path read from `from` up to `end`: without closing punctuation, with a spaced file name. */
+function pathSpanEnd(text: string, from: number, end: number): number {
   const extended = pathEnd(text, from, end);
-  return extended > end ? extended : from + found.replace(PATH_TAIL, '').length;
+  return extended > end ? extended : withoutTail(text, from, end);
 }
 
 const NUMBER = '[0-9]+(?:[.,:][0-9]+)*%?';
@@ -306,8 +376,81 @@ export function findRanges(text: string): RangeSpan[] {
   return out;
 }
 
-const MAIL_OR_WWW =
-  /(?<![\p{L}\p{N}])(?:[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+|www\.[^\s<>"'|]+)/gu;
+// An e-mail address or a "www." address, neither after a letter or a digit:
+//
+//   [A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+
+//   www\.[^\s<>"'|]+
+//
+// As one pattern this was slow on a long word with no "@" in it: every place
+// of "a.a.a.a…" or of a row of dots could open the name before the "@", and
+// each try read to the end of the word. So the "@" and the "www." are looked
+// for, and what stands around them is read from there.
+const AFTER_WORD = /(?<=[\p{L}\p{N}])/uy;
+const MAIL_DOMAIN = /[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/y;
+const WWW_BODY = /[^\s<>"'|]+/uy;
+
+const isAsciiAlnum = (code: number): boolean =>
+  (code >= 0x61 && code <= 0x7a) ||
+  (code >= 0x41 && code <= 0x5a) ||
+  (code >= 0x30 && code <= 0x39);
+
+/** A character of the name before the "@": a Latin letter, a digit, or . _ % + - */
+const inMailName = (code: number): boolean =>
+  isAsciiAlnum(code) ||
+  code === 0x2e ||
+  code === 0x5f ||
+  code === 0x25 ||
+  code === 0x2b ||
+  code === 0x2d;
+
+/** True if a letter or a digit stands right before `index`. */
+function afterWord(text: string, index: number): boolean {
+  AFTER_WORD.lastIndex = index;
+  return AFTER_WORD.test(text);
+}
+
+/** The first e-mail address that starts at `from` or after it. */
+function nextMail(text: string, from: number): Span | undefined {
+  for (let at = text.indexOf('@', from + 1); at !== -1; at = text.indexOf('@', at + 1)) {
+    // The name: the characters of a name before the sign, from the first
+    // place among them that does not follow a letter or a digit.
+    let start = at;
+    while (start > from && inMailName(text.charCodeAt(start - 1))) start--;
+    if (afterWord(text, start)) {
+      start++;
+      while (start < at && isAsciiAlnum(text.charCodeAt(start - 1))) start++;
+    }
+    if (start >= at) continue;
+    MAIL_DOMAIN.lastIndex = at + 1;
+    if (MAIL_DOMAIN.test(text)) return { from: start, to: MAIL_DOMAIN.lastIndex };
+  }
+  return undefined;
+}
+
+/** The first "www." address that starts at `from` or after it. */
+function nextWww(text: string, from: number): Span | undefined {
+  for (let at = text.indexOf('www.', from); at !== -1; at = text.indexOf('www.', at + 1)) {
+    if (afterWord(text, at)) continue;
+    WWW_BODY.lastIndex = at + 4;
+    if (WWW_BODY.test(text)) return { from: at, to: WWW_BODY.lastIndex };
+  }
+  return undefined;
+}
+
+/**
+ * Calls `visit` for each e-mail address and each "www." address in `text`, in
+ * order. Where both start at the same place the e-mail address is taken.
+ */
+function eachMailOrWww(text: string, visit: (from: number, to: number) => void): void {
+  let mail = nextMail(text, 0);
+  let www = nextWww(text, 0);
+  while (mail || www) {
+    const found = (mail && (!www || mail.from <= www.from) ? mail : www) as Span;
+    visit(found.from, found.to);
+    if (mail && mail.from < found.to) mail = nextMail(text, found.to);
+    if (www && www.from < found.to) www = nextWww(text, found.to);
+  }
+}
 
 /**
  * Every address in `text`, with Latin names or not: links, paths and e-mail
@@ -316,24 +459,8 @@ const MAIL_OR_WWW =
  */
 export function findAddresses(text: string): Span[] {
   const out: Span[] = [];
-  if (/[\\/]/.test(text)) {
-    PATH.lastIndex = 0;
-    for (let m = PATH.exec(text); m; m = PATH.exec(text)) {
-      if (m[0].length === 0) {
-        PATH.lastIndex++;
-        continue;
-      }
-      const to = pathSpanEnd(text, m.index, m[0]);
-      if (to > PATH.lastIndex) PATH.lastIndex = to;
-      out.push({ from: m.index, to });
-    }
-  }
-  if (text.includes('@') || text.includes('www.')) {
-    MAIL_OR_WWW.lastIndex = 0;
-    for (let m = MAIL_OR_WWW.exec(text); m; m = MAIL_OR_WWW.exec(text)) {
-      out.push({ from: m.index, to: m.index + m[0].replace(PATH_TAIL, '').length });
-    }
-  }
+  if (/[\\/]/.test(text)) eachPath(text, (from, to) => out.push({ from, to }));
+  eachMailOrWww(text, (from, to) => out.push({ from, to: withoutTail(text, from, to) }));
   return out.length > 1 ? mergeSpans(out) : out;
 }
 

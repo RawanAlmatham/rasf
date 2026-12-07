@@ -132,6 +132,14 @@ function linked(a: SyntaxNode, b: SyntaxNode, nodes: NodeTable, text: TextLike):
   return true;
 }
 
+/**
+ * True if `a` and `b` are the same node of the tree. The tree hands out a new
+ * object each time a node is reached, so two of them are never compared with
+ * `===`: a walk that waited for `n === last` went on to the last neighbour.
+ */
+const sameNode = (a: SyntaxNode, b: SyntaxNode): boolean =>
+  a.from === b.from && a.to === b.to && a.type === b.type;
+
 /** A run of neighbouring nodes that form one piece of content. */
 interface Run {
   /** Start and end of the content, delimiters excluded. */
@@ -204,7 +212,7 @@ function runAt(node: SyntaxNode, nodes: NodeTable, text: TextLike): Run | undefi
   // A run needs text. Tags with only gaps between them are not a sentence.
   let escapes: RegExp | undefined;
   let anyContent = false;
-  for (let n: SyntaxNode | null = first; n; n = n === last ? null : n.nextSibling) {
+  for (let n: SyntaxNode | null = first; n; n = sameNode(n, last) ? null : n.nextSibling) {
     const r = nodes[n.name];
     if (r?.kind !== 'content') continue;
     escapes ??= r.escapes;
@@ -281,7 +289,7 @@ function collect(
       else walk(child);
     }
   };
-  for (let n: SyntaxNode | null = run.first; n; n = n === run.last ? null : n.nextSibling) {
+  for (let n: SyntaxNode | null = run.first; n; n = sameNode(n, run.last) ? null : n.nextSibling) {
     if (n.to < from) continue;
     if (n.from > to) break;
     const rule = nodes[n.name];

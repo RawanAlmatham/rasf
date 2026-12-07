@@ -473,6 +473,49 @@ describe('text sources and limits', () => {
     const shorter = '1 '.repeat(2000);
     expect(regionsOf(json, `["${shorter}عربي"]`)[0]?.direction).toBe('rtl');
   });
+
+  // The work grows with the length of a line, not with its square: each of
+  // these took seconds, on every redraw.
+  const quickly = <T>(work: () => T): T => {
+    const start = performance.now();
+    const result = work();
+    expect(performance.now() - start).toBeLessThan(2000);
+    return result;
+  };
+
+  it.each(['.', '!', ')'])('a word followed by a very long row of %s', (ch) => {
+    const body = `كلمة ${ch.repeat(200_000)}`;
+    const content = { kind: 'content', direction: 'rtl' };
+    expect(quickly(() => findRegions(plainText, undefined, body))).toEqual([
+      { from: 0, to: body.length, ...content },
+    ]);
+    expect(quickly(() => regionsOf(json, `["${body}"]`))).toEqual([
+      { from: 2, to: 2 + body.length, ...content },
+    ]);
+    expect(quickly(() => regionsOf(markdown, body))).toEqual([
+      { from: 0, to: body.length, ...content },
+    ]);
+  });
+
+  it('thousands of escapes on one line', () => {
+    const count = 20_000;
+    const source = `["كلمة ${'ab\\n'.repeat(count)}"]`;
+    const regions = quickly(() => regionsOf(json, source));
+    expect(regions.filter((r) => r.kind === 'unit')).toHaveLength(1);
+    expect(regions.filter((r) => r.kind === 'part')).toHaveLength(count);
+  });
+
+  it('a sentence with thousands of tags on one line', () => {
+    const count = 30_000;
+    const source = `<r>${'نص &amp;<br/> '.repeat(count)}</r>`;
+    const tree = xml.parser?.parse(source);
+    const regions = quickly(() => findRegions(xml, tree, source));
+    expect(regions.filter((r) => r.kind === 'content').length).toBeGreaterThan(0);
+    // Each tag is a unit of its own in the sentence.
+    const tags = regions.filter((r) => r.kind === 'unit' && r.direction === 'ltr');
+    expect(tags).toHaveLength(count);
+    expect(new Set(tags.map((r) => source.slice(r.from, r.to)))).toEqual(new Set(['<br/>']));
+  });
 });
 
 describe('format registry', () => {

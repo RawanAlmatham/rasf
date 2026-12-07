@@ -54,15 +54,24 @@ const isRtl = (ch: string): boolean => isRtlCodeUnit(ch.charCodeAt(0));
  *   "السعودية\nProject Management" the unit is \nProject Management
  *   "بنسبة (95%)."                 the unit is 95%
  */
-function growUnit(
+function unitGrower(
   piece: string,
-  seed: Span,
   seeds: readonly Span[],
   walls: readonly Span[] = [],
-): Span {
-  const inWall = (index: number): boolean => walls.some((s) => index >= s.from && index < s.to);
-  const inSeed = (index: number): boolean =>
-    seeds.some((s) => index >= s.from && index < s.to) || inWall(index);
+): (seed: Span) => Span {
+  const length = piece.length;
+  // What stands at each place: part of a seed, part of a wall.
+  const SEED = 1;
+  const WALL = 2;
+  const taken = new Uint8Array(length);
+  for (const seed of seeds) taken.fill(SEED, Math.max(0, seed.from), Math.max(0, seed.to));
+  for (const wall of walls) {
+    for (let i = Math.max(0, wall.from); i < wall.to && i < length; i++) {
+      taken[i] = (taken[i] as number) | WALL;
+    }
+  }
+  const inWall = (index: number): boolean => ((taken[index] ?? 0) & WALL) !== 0;
+  const inSeed = (index: number): boolean => (taken[index] ?? 0) !== 0;
   const free = (index: number): boolean => {
     const ch = piece.charAt(index);
     return !isSpace(ch) && !isRtl(ch) && !inWall(index);
@@ -76,42 +85,129 @@ function growUnit(
   const closes = (index: number): boolean => !inSeed(index) && CLOSING.test(piece.charAt(index));
   const opens = (index: number): boolean => !inSeed(index) && OPENING.test(piece.charAt(index));
 
-  let from = seed.from;
-  let to = seed.to;
-  for (;;) {
-    while (to < piece.length && free(to)) to++;
-    let next = to;
-    while (next < piece.length && isSpace(piece.charAt(next))) next++;
-    if (next === to || next >= piece.length || !word(next) || closes(to - 1)) break;
-    to = next;
-  }
-  for (;;) {
-    while (from > 0 && free(from - 1)) from--;
-    if (opens(from)) break;
-    // Look back over words separated by white space. Numbers on the way are
-    // taken only if a Latin word is reached behind them.
-    let reach = from;
-    let cursor = from;
-    for (;;) {
-      let end = cursor;
-      while (end > 0 && isSpace(piece.charAt(end - 1))) end--;
-      if (end === cursor || end === 0 || !word(end - 1)) break;
-      let start = end;
-      let letter = false;
-      while (start > 0 && free(start - 1) && !inSeed(start - 1)) {
-        start--;
-        const ch = piece.charAt(start);
-        if (LATIN_LETTER.test(ch)) letter = true;
+  // How far a unit grows depends only on the place it grows from, not on the
+  // seed. A line can hold thousands of seeds that touch each other (escapes
+  // between letters, with no space), and each used to read the whole of that
+  // stretch again. So what was read is kept: the two ends of a stretch of
+  // free characters for every place in it (plus one; 0 is "not read yet"),
+  // and where the growth from a place ends.
+  const stretchEnd = new Int32Array(length + 1);
+  const stretchStart = new Int32Array(length + 1);
+  const endFrom = new Map<number, number>();
+  const startFrom = new Map<number, number>();
+
+  /** The end of the free characters that start at `index`. */
+  const freeEnd = (index: number): number => {
+    let end = index;
+    let read = index;
+    for (; end < length; end++, read++) {
+      const known = stretchEnd[end] as number;
+      if (known !== 0) {
+        end = known - 1;
+        break;
       }
-      cursor = start;
-      if (letter) reach = start;
+      if (!free(end)) break;
     }
-    if (reach === from) break;
-    from = reach;
-  }
-  while (from < seed.from && !LETTER_OR_DIGIT.test(piece.charAt(from))) from++;
-  while (to > seed.to && !LETTER_OR_DIGIT.test(piece.charAt(to - 1))) to--;
-  return { from, to };
+    for (let i = index; i < read; i++) stretchEnd[i] = end + 1;
+    return end;
+  };
+  /** The start of the free characters that end at `index`. */
+  const freeStart = (index: number): number => {
+    let start = index;
+    let read = index;
+    for (; start > 0; start--, read--) {
+      const known = stretchStart[start - 1] as number;
+      if (known !== 0) {
+        start = known - 1;
+        break;
+      }
+      if (!free(start - 1)) break;
+    }
+    for (let i = read; i < index; i++) stretchStart[i] = start + 1;
+    return start;
+  };
+
+  /** Where a unit that reaches `index` ends: on through the words after it. */
+  const growForward = (index: number): number => {
+    const passed: number[] = [];
+    let to = index;
+    for (;;) {
+      to = freeEnd(to);
+      const known = endFrom.get(to);
+      if (known !== undefined) {
+        to = known;
+        break;
+      }
+      passed.push(to);
+      let next = to;
+      while (next < length && isSpace(piece.charAt(next))) next++;
+      if (next === to || next >= length || !word(next) || closes(to - 1)) break;
+      to = next;
+    }
+    for (const place of passed) endFrom.set(place, to);
+    return to;
+  };
+  /** Where a unit that starts at `index` begins: back through the words before it. */
+  const growBack = (index: number): number => {
+    const passed: number[] = [];
+    let from = index;
+    for (;;) {
+      from = freeStart(from);
+      const known = startFrom.get(from);
+      if (known !== undefined) {
+        from = known;
+        break;
+      }
+      passed.push(from);
+      if (opens(from)) break;
+      // Look back over words separated by white space. Numbers on the way are
+      // taken only if a Latin word is reached behind them.
+      let reach = from;
+      let cursor = from;
+      for (;;) {
+        let end = cursor;
+        while (end > 0 && isSpace(piece.charAt(end - 1))) end--;
+        if (end === cursor || end === 0 || !word(end - 1)) break;
+        let start = end;
+        let letter = false;
+        while (start > 0 && free(start - 1) && !inSeed(start - 1)) {
+          start--;
+          const ch = piece.charAt(start);
+          if (LATIN_LETTER.test(ch)) letter = true;
+        }
+        cursor = start;
+        if (letter) reach = start;
+      }
+      if (reach === from) break;
+      from = reach;
+    }
+    for (const place of passed) startFrom.set(place, from);
+    return from;
+  };
+
+  // Punctuation at the outer ends is given back, up to the seed itself. For
+  // each end reached: how far it was read, and the letter or digit found.
+  const firstWord = new Map<number, { read: number; found: boolean }>();
+  const lastWord = new Map<number, { read: number; found: boolean }>();
+  const isWord = (index: number): boolean => LETTER_OR_DIGIT.test(piece.charAt(index));
+
+  return (seed) => {
+    const start = growBack(seed.from);
+    const end = growForward(seed.to);
+    let head = firstWord.get(start);
+    if (!head) firstWord.set(start, (head = { read: start, found: false }));
+    while (!head.found && head.read < seed.from) {
+      if (isWord(head.read)) head.found = true;
+      else head.read++;
+    }
+    let tail = lastWord.get(end);
+    if (!tail) lastWord.set(end, (tail = { read: end, found: false }));
+    while (!tail.found && tail.read > seed.to) {
+      if (isWord(tail.read - 1)) tail.found = true;
+      else tail.read--;
+    }
+    return { from: Math.min(head.read, seed.from), to: Math.max(tail.read, seed.to) };
+  };
 }
 
 // What ends one name inside a unit: a part of a path, the name of a tag, an attribute.
@@ -186,24 +282,65 @@ const TAG_NAME = /^<(\/?)([A-Za-z][A-Za-z0-9:._-]*)/;
 export function pairTags(text: string, tags: readonly Span[]): ElementSpan[] {
   const out: ElementSpan[] = [];
   const open: { name: string; span: Span }[] = [];
+  // For each name, where its open tags are in `open`: a closing tag finds its
+  // partner without reading through the tags of other names.
+  const byName = new Map<string, number[]>();
   for (const span of tags) {
     const body = text.slice(span.from, span.to);
     const match = TAG_NAME.exec(body);
     if (!match || body.endsWith('/>')) continue;
     const name = match[2] as string;
     if (match[1] === '') {
+      let places = byName.get(name);
+      if (!places) byName.set(name, (places = []));
+      places.push(open.length);
       open.push({ name, span });
       continue;
     }
     // The nearest opening tag of this name; the ones opened after it were never closed.
-    let at = open.length - 1;
-    while (at >= 0 && (open[at] as { name: string }).name !== name) at--;
-    if (at < 0) continue;
+    const at = byName.get(name)?.pop();
+    if (at === undefined) continue;
     const start = (open[at] as { span: Span }).span;
+    for (let i = open.length - 1; i > at; i--)
+      byName.get((open[i] as { name: string }).name)?.pop();
     open.length = at;
     out.push({ from: start.from, to: span.to, inner: { from: start.to, to: span.from } });
   }
   return out.sort((x, y) => x.from - y.from || y.to - x.to);
+}
+
+/**
+ * In a sorted list of spans that do not overlap: the index of the first one
+ * that ends after `pos`. A line can hold thousands of escapes, tokens or
+ * elements, so one is never looked for by reading the whole list.
+ */
+function firstEndingAfter(spans: readonly Span[], pos: number): number {
+  let low = 0;
+  let high = spans.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if ((spans[mid] as Span).to > pos) high = mid;
+    else low = mid + 1;
+  }
+  return low;
+}
+
+/** True if `span` shares a character with one of a sorted list of spans that do not overlap. */
+function overlapsAny(spans: readonly Span[], span: Span): boolean {
+  const next = spans[firstEndingAfter(spans, span.from)];
+  return next !== undefined && next.from < span.to;
+}
+
+/** In a list of spans sorted by where they start: the index of the first that starts at `pos` or after it. */
+function firstStartingFrom(spans: readonly Span[], pos: number): number {
+  let low = 0;
+  let high = spans.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if ((spans[mid] as Span).from >= pos) high = mid;
+    else low = mid + 1;
+  }
+  return low;
 }
 
 /** True if the first letter or digit of the text is a left-to-right letter. */
@@ -220,8 +357,9 @@ function startsWithLatinLetter(text: string): boolean {
  * @param inline  inline syntax inside the piece (escapes, entities, URLs,
  *                inline code), as document positions, sorted, not overlapping
  * @param rtl     true when the piece is shown right to left
- * @param elements elements the format knows of (XML), as document positions;
- *                the elements among the tags written in the text are found here
+ * @param elements elements the format knows of (XML), as document positions,
+ *                sorted by where they start; the elements among the tags
+ *                written in the text are found here
  * @returns each unit followed by the pieces of inline syntax and the
  *          right-to-left names inside it
  *
@@ -257,10 +395,8 @@ export function findUnits(
         inner: { from: e.inner.from - offset, to: e.inner.to - offset },
       }))
       .filter((e) => e.from >= 0 && e.to <= piece.length);
-    const all = [
-      ...given,
-      ...pairTags(piece, tags).filter((e) => !given.some((g) => g.from === e.from)),
-    ];
+    const known = new Set(given.map((g) => g.from));
+    const all = [...given, ...pairTags(piece, tags).filter((e) => !known.has(e.from))];
     all.sort((x, y) => x.from - y.from || y.to - x.to);
     let end = -1;
     for (const element of all) {
@@ -269,25 +405,26 @@ export function findUnits(
       end = element.to;
     }
   }
-  const within = (s: Span): boolean =>
-    outer.some((e) => s.from >= e.inner.from && s.to <= e.inner.to);
-  const inElement = (s: Span): boolean => outer.some((e) => s.from < e.to && e.from < s.to);
+  // Only the element that `s` starts in can hold it.
+  const within = (s: Span): boolean => {
+    const e = outer[firstEndingAfter(outer, s.from)];
+    return e !== undefined && s.from >= e.inner.from && s.to <= e.inner.to;
+  };
+  const inElement = (s: Span): boolean => overlapsAny(outer, s);
   // What is between the tags of an element is left to that element.
   const parts = outer.length === 0 ? allParts : allParts.filter((s) => !within(s));
   // In text read from the right a range is read from the right too: its two
   // numbers are units of their own and the hyphen stays with the sentence.
   const ranges = rtl
-    ? findRanges(piece).filter(
-        (r) => !parts.some((p) => r.from < p.to && p.from < r.to) && !inElement(r),
-      )
+    ? findRanges(piece).filter((r) => !overlapsAny(parts, r) && !inElement(r))
     : [];
   const fixed = ranges.flatMap((r) => r.parts);
   // In text read from the right a number with its sign is no unit either:
   // the sign is drawn on the right of the digits (decision D-057).
   const tokens = findTokens(piece, rtl).flatMap((t) => {
-    if (parts.some((p) => t.from < p.to && p.from < t.to)) return [];
+    if (overlapsAny(parts, t)) return [];
     if (inElement(t)) return [];
-    if (ranges.some((r) => t.from < r.to && r.from < t.to)) return [];
+    if (overlapsAny(ranges, t)) return [];
     if (!rtl || !isSignedNumber(piece, t)) return [t];
     const rest = withoutSign(piece, t);
     return rest ? [rest] : [];
@@ -307,7 +444,7 @@ export function findUnits(
         ...mergeSpans([...tags, ...parts.filter(tagLike)]).filter((span) => !inElement(span)),
       ].sort((x, y) => x.from - y.from)
     : [];
-  const inWall = (span: Span): boolean => walls.some((w) => span.from < w.to && w.from < span.to);
+  const inWall = (span: Span): boolean => overlapsAny(walls, span);
   const whole = rtl ? paths.filter((span) => !inWall(span)) : [...tags, ...paths];
   const loose = rtl ? parts.filter((span) => !inWall(span)) : parts;
   const words = rtl ? tokens.filter((span) => !inWall(span)) : tokens;
@@ -325,7 +462,7 @@ export function findUnits(
   // No unit grows into a number of a range, and those numbers do not grow.
   const taken = fixed.length === 0 ? seeds : mergeSpans([...seeds, ...fixed]);
   const units = [
-    ...mergeSpans(seeds.map((seed) => growUnit(piece, seed, taken, walls))),
+    ...mergeSpans(seeds.map(unitGrower(piece, taken, walls))),
     ...fixed,
     ...walls,
   ].sort((x, y) => x.from - y.from);
@@ -362,16 +499,18 @@ export function findUnits(
         at = to;
       };
       const stretch = (to: number): void => {
-        for (const path of paths) {
-          if (path.to <= at || path.from >= to) continue;
+        for (let i = firstEndingAfter(paths, at); i < paths.length; i++) {
+          const path = paths[i] as Span;
+          if (path.from >= to) break;
           if (path.from > at) names(path.from, false);
           names(Math.min(path.to, to), true);
         }
         if (at < to) names(to, false);
       };
       // The names of the tags; what an element holds is worked out by itself.
-      for (const element of outer) {
-        if (element.to <= unit.from || element.from >= unit.to) continue;
+      for (let i = firstEndingAfter(outer, unit.from); i < outer.length; i++) {
+        const element = outer[i] as ElementSpan;
+        if (element.from >= unit.to) break;
         stretch(element.inner.from);
         inside.push(...insideElement(piece, offset, allParts, element, elements));
         at = element.inner.to;
@@ -405,12 +544,22 @@ function insideElement(
   const { from: start, to: end } = element.inner;
   const text = piece.slice(start, end);
   if (text.trim().length === 0) return [];
-  const inline = parts
-    .filter((s) => s.from >= start && s.to <= end)
-    .map((s) => ({ from: s.from + offset, to: s.to + offset }));
+  // The parts and the elements inside it follow each other in their lists.
+  const inline: Span[] = [];
+  for (let i = firstStartingFrom(parts, start); i < parts.length; i++) {
+    const part = parts[i] as Span;
+    if (part.to > end) break;
+    inline.push({ from: part.from + offset, to: part.to + offset });
+  }
+  const inside: ElementSpan[] = [];
+  for (let i = firstStartingFrom(elements, start + offset); i < elements.length; i++) {
+    const other = elements[i] as ElementSpan;
+    if (other.from >= end + offset) break;
+    if (other.to <= end + offset) inside.push(other);
+  }
   const skip = inline.map((s) => ({ from: s.from - offset - start, to: s.to - offset - start }));
   const rtl = readingOrder(text, skip) === 'rtl';
-  const units = findUnits(text, start + offset, inline, rtl, elements);
+  const units = findUnits(text, start + offset, inline, rtl, inside);
   if (!rtl) return units;
   // The whole of it is one element: its tags are part of this same unit, and
   // only what it holds is listed.

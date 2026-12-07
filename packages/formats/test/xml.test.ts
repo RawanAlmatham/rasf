@@ -105,6 +105,15 @@ describe('a sentence with tags inside it', () => {
     expect(lines(source)).toEqual(['rtl:أول ', 'rtl:مهم', 'rtl:جدا', 'rtl: آخر']);
   });
 
+  it('elements with only spaces between them are not a sentence, whatever follows them', () => {
+    const row = '<b>أ</b> <i>ب</i>';
+    expect(lines(`<r>\n  ${row}\n</r>`)).toEqual(['rtl:أ', 'rtl:ب']);
+    // Text on a later line of the same parent must not change that (the walk
+    // that looks for text in the row once went on past the end of the row).
+    expect(lines(`<r>\n  ${row}\n  نص\n</r>`)).toEqual(['rtl:أ', 'rtl:ب', 'rtl:نص']);
+    expect(lines(`<r>\n  <b>one</b> <i>ب</i>\n  نص\n</r>`)).toEqual(['ltr:one', 'rtl:ب', 'rtl:نص']);
+  });
+
   it('takes the direction of its first letter, wherever that letter is', () => {
     expect(lines('<p><b>مهم</b> text</p>')[0]).toBe('rtl:<b>مهم</b> text');
     expect(lines('<p>Read <b>هذا</b> now</p>')[0]).toBe('ltr:Read <b>هذا</b> now');
