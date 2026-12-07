@@ -1,7 +1,5 @@
 # Code of Conduct
 
-Rasf is built by people with different languages, backgrounds and levels of experience. We want taking part to be a good experience for everyone.
-
 ## What we expect
 
 - Be respectful and patient, in English and in Arabic alike.
