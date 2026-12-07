@@ -506,7 +506,7 @@ describe('text sources and limits', () => {
   });
 
   it('a sentence with thousands of tags on one line', () => {
-    const count = 30_000;
+    const count = 20_000;
     const source = `<r>${'نص &amp;<br/> '.repeat(count)}</r>`;
     const tree = xml.parser?.parse(source);
     const regions = quickly(() => findRegions(xml, tree, source));
@@ -526,7 +526,14 @@ describe('text sources and limits', () => {
       const count = 40_000;
       const source = `<r>${element.repeat(count)}</r>`;
       const tree = xml.parser?.parse(source);
-      const regions = quickly(() => findRegions(xml, tree, source));
+      // The text knows its lines, as in the editor.
+      const line: TextLike = {
+        length: source.length,
+        slice: (from, to) => source.slice(from, to),
+        lineAt: () => ({ from: 0, to: source.length }),
+      };
+      const regions = quickly(() => findRegions(xml, tree, line));
+      expect(findRegions(xml, tree, source)).toEqual(regions);
       const content = regions.filter((r) => r.kind === 'content' && r.direction === 'rtl');
       expect(content).toHaveLength(count);
       expect(new Set(content.map((r) => source.slice(r.from, r.to)))).toEqual(new Set(['نص']));

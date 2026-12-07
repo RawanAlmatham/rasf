@@ -327,7 +327,8 @@ describe('limits', () => {
     const took = performance.now() - started;
     expect(blocks.length).toBeGreaterThan(1000);
     // Generous: this guards against a mistake that makes it grow with the square of the size.
-    expect(took).toBeLessThan(3000);
+    // (A CI runner is about five times slower than a developer machine.)
+    expect(took).toBeLessThan(10_000);
   });
 });
 

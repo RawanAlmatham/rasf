@@ -76,7 +76,9 @@ describe('diffLines', () => {
     b.splice(150_000, 1);
     const start = performance.now();
     const changes = check(a, b);
-    expect(performance.now() - start).toBeLessThan(2000);
+    // About half a second on a developer machine and three on a CI runner. A
+    // comparison that grows with the square of the file would take minutes.
+    expect(performance.now() - start).toBeLessThan(15_000);
     expect(changes.filter((c) => c.kind !== 'same')).toHaveLength(3);
   });
 });
