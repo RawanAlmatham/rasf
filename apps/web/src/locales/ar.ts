@@ -405,7 +405,8 @@ export const ar: Messages = {
   showMarksHint: 'مثل علامات الاتجاه والمسافة غير المنقسمة',
   resetDefaults: 'استعادة الإعدادات الأصلية',
   help: {
-    intro: 'رصف يجعل النص العربي في ملفات JSON و XML و YAML و Markdown سهل القراءة والتحرير.',
+    intro:
+      'رصف محرر للملفات النصية يراعي طبيعة العربية: يجعل النص العربي في ملفات JSON و XML و YAML و Markdown وغيرها سهل القراءة والتحرير.',
     fullGuide: 'دليل المستخدم الكامل',
     groups: {
       reading: 'القراءة',

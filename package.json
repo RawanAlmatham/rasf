@@ -2,7 +2,7 @@
   "name": "rasf-workspace",
   "version": "1.0.0-beta.1",
   "private": true,
-  "description": "Editor for JSON, XML, YAML and Markdown that makes Arabic content easy to read and edit.",
+  "description": "A text editor that respects how Arabic works: edit in both directions without breaking the structure of your text.",
   "license": "MIT",
   "type": "module",
   "engines": {

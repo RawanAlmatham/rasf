@@ -17,9 +17,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["nsis", "app", "dmg", "deb", "rpm", "appimage"],
     "category": "DeveloperTool",
-    "shortDescription": "Editor for JSON, XML, YAML and Markdown that makes Arabic content easy to read and edit",
+    "shortDescription": "A text editor that respects how Arabic works",
     "windows": {
       "nsis": {
         "installMode": "currentUser",
@@ -40,7 +40,7 @@
     "copyright": "Copyright (c) 2026 Rasf contributors. MIT licence.",
     "license": "MIT",
     "homepage": "https://github.com/qunaieer/rasf",
-    "longDescription": "Rasf is an open-source editor for JSON, XML, YAML and Markdown that makes Arabic content easy to read and edit. It never changes a file for display: direction, colour and wrapping are on screen only."
+    "longDescription": "Rasf is an open-source text editor that respects how Arabic works: it makes the Arabic in JSON, XML, YAML, Markdown and other text files easy to read and edit. It never changes a file for display: direction, colour and wrapping are on screen only."
   },
   "plugins": {
     "updater": {

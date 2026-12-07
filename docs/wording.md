@@ -353,7 +353,7 @@ Rules (docs/design.md, decision D-038): plain and short; the same thing has the 
 | `invisibleSigns` | Sign | رمز |
 | `showMarksHint` | Such as direction marks and the no-break space | مثل علامات الاتجاه والمسافة غير المنقسمة |
 | `resetDefaults` | Restore the original settings | استعادة الإعدادات الأصلية |
-| `help.intro` | Rasf makes Arabic text in JSON, XML, YAML and Markdown files easy to read and to edit. | رصف يجعل النص العربي في ملفات JSON و XML و YAML و Markdown سهل القراءة والتحرير. |
+| `help.intro` | Rasf is a text editor that respects how Arabic works: it makes the Arabic in JSON, XML, YAML, Markdown and other text files easy to read and to edit. | رصف محرر للملفات النصية يراعي طبيعة العربية: يجعل النص العربي في ملفات JSON و XML و YAML و Markdown وغيرها سهل القراءة والتحرير. |
 | `help.fullGuide` | The full user guide | دليل المستخدم الكامل |
 | `help.groups.reading` | Reading | القراءة |
 | `help.groups.writing` | Writing | الكتابة |

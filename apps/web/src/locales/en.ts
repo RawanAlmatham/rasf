@@ -414,7 +414,8 @@ export const en = {
   resetDefaults: 'Restore the original settings',
   // Help: the main things Rasf does, each in a few words.
   help: {
-    intro: 'Rasf makes Arabic text in JSON, XML, YAML and Markdown files easy to read and to edit.',
+    intro:
+      'Rasf is a text editor that respects how Arabic works: it makes the Arabic in JSON, XML, YAML, Markdown and other text files easy to read and to edit.',
     fullGuide: 'The full user guide',
     groups: {
       reading: 'Reading',
