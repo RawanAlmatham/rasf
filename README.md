@@ -7,8 +7,8 @@
 <p align="center" dir="rtl" lang="ar"><b>رصفٌ يليق بالعربية</b></p>
 
 <p align="center">
-  <b>An editor for JSON, XML, YAML and Markdown that makes Arabic content easy to read and edit.</b><br>
-  محرر لملفات JSON وXML وYAML وMarkdown يجعل المحتوى العربي سهل القراءة والتحرير.
+  <b>A text editor that respects how Arabic works: edit in both directions without breaking the structure of your text.</b><br>
+  محرر للملفات النصية يراعي طبيعة العربية، ويتيح التحرير متعدد الاتجاهات دون الإخلال ببنية النصوص.
 </p>
 
 <p align="center">
@@ -22,15 +22,18 @@
 
 ## Why
 
-Technical files are written left to right, but the Arabic inside them reads right to left. In ordinary editors the two collide: words swap places, brackets and punctuation jump, and the caret moves where you do not expect. Rasf gives every piece of text its own direction, **on the screen only**: the file is never changed to make it look right.
+Text files such as JSON, XML, YAML and Markdown are written left to right, but the Arabic inside them reads right to left. In ordinary editors the two collide: words swap places, brackets and punctuation jump, the selection breaks into pieces and the caret moves where you do not expect. Rasf gives every piece of text its own direction, **on the screen only**: the file is never changed to make it look right. Any text file opens; JSON, XML, YAML and Markdown are the formats it knows best.
 
 ## What it does
 
-- **Arabic reads as it is written,** inside the syntax of each format, with three modes: Left, Auto and Right.
-- **The file stays yours.** No hidden direction marks; open and save an unedited file and you get the same bytes. Encodings and line endings are kept.
-- **Predictable editing** where Arabic and English meet: the caret, selection, deletion, Home and End.
-- **The Fields view** for JSON, YAML and XML: every value is a box, and typing never breaks the syntax.
-- **Arabic tools:** search that can ignore diacritics and alef forms, invisible characters shown and cleaned, warnings for an Arabic comma or digits where the format needs its own.
+- **Arabic reads as it is written,** inside the syntax of each format, and each line can start on the left, on the right, or on the side of its own text.
+- **The selection stays in one piece** where Arabic and English meet, and the caret, deletion, Home and End go where you expect.
+- **The keyboard follows the caret:** in an Arabic word you type Arabic, in an English word English, without switching the keyboard.
+- **Search that knows Arabic:** it can ignore diacritics, the forms of alef and hamza, and tatweel.
+- **Your choice of digits:** 123 or ١٢٣, whatever the keyboard gives.
+- **The Fields view** for JSON, YAML and XML: every value is a box, so Arabic values are easy to edit and typing never breaks the syntax.
+- **Warnings that protect the file:** an Arabic comma or Arabic digits where the format needs its own, most fixed in one click.
+- **The file stays yours.** No hidden direction marks; open and save an unedited file and you get the same bytes. Hidden characters already in a file are shown and can be removed.
 - **A calm window** in Arabic or English, five themes light and dark, Markdown preview, and updates only if you allow them.
 
 ![The Arabic interface in a dark theme, a Markdown file with its preview](docs/images/window-markdown-arabic.png)

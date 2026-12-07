@@ -84,10 +84,10 @@ describe('the pages of the site', () => {
   it('every download is one the script knows how to find in a release', () => {
     const script = page('assets/site.js');
     const known = new Set([...script.matchAll(/^\s+(\w+): '[^']+',$/gm)].map((m) => m[1]));
-    expect(known.size).toBe(7);
+    expect(known.size).toBe(6);
     for (const path of ['index.html', 'en/index.html']) {
       const wanted = attributes(page(path), 'data-asset');
-      expect(wanted.length).toBeGreaterThanOrEqual(7);
+      expect(wanted.length).toBeGreaterThanOrEqual(6);
       for (const key of wanted) expect(known.has(key), `${path}: ${key}`).toBe(true);
       // Before the script answers, and without it, a download opens the newest release.
       expect(page(path)).toContain(

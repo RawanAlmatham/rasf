@@ -347,42 +347,23 @@ html[data-os='none'] .other .label {
   border-radius: 9px;
 }
 .f1 {
-  top: -13%;
-  inset-inline-start: -3%;
-  width: min(326px, 41%);
+  top: -11%;
+  inset-inline-start: -2%;
+  width: min(272px, 34%);
+  padding: 11px 13px;
 }
-.f2 {
-  top: 97%;
-  inset-inline-end: 19%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15px;
+.f1 small {
+  margin-bottom: 7px;
+  font-size: 12px;
 }
 [dir='ltr'] .f1 {
   inset-inline-start: 4%;
 }
-[dir='rtl'] .f1,
-[dir='ltr'] .f2 {
+[dir='rtl'] .f1 {
   transform: rotate(3deg);
 }
-[dir='rtl'] .f2,
 [dir='ltr'] .f1 {
   transform: rotate(-2deg);
-}
-.f2 b {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--teal);
-  color: #04211d;
-}
-.f2 span {
-  color: var(--muted);
-  font-size: 13.5px;
 }
 
 /* ------------------------------------------------------------------ the band of formats */
@@ -404,8 +385,16 @@ html[data-os='none'] .other .label {
   align-items: center;
   gap: clamp(18px, 3.2vw, 46px);
   color: #dcebe8;
-  font: 600 clamp(28px, 4vw, 58px) / 1.2 var(--latin);
+  font: 600 clamp(26px, 3.4vw, 50px) / 1.2 var(--latin);
   letter-spacing: -1px;
+}
+.band .etc::before {
+  display: none;
+}
+.band .etc {
+  color: var(--muted);
+  font: 400 clamp(20px, 2.4vw, 32px) / 1.2 var(--body);
+  letter-spacing: 0;
 }
 .band li + li::before {
   content: '';
@@ -428,11 +417,13 @@ html[data-os='none'] .other .label {
 }
 .eyebrow {
   display: inline-block;
-  padding: 1px 14px;
+  padding: 4px 20px;
   border-radius: 999px;
-  border: 1px solid rgba(245, 199, 107, 0.4);
+  border: 1px solid rgba(245, 199, 107, 0.45);
+  background: rgba(245, 199, 107, 0.06);
   color: var(--amber);
-  font-size: 14px;
+  font-size: clamp(17px, 1.6vw, 20px);
+  font-weight: 500;
 }
 h2 {
   margin: 16px 0 12px;
@@ -524,7 +515,7 @@ html[lang='en'] h2 {
   flex-wrap: wrap;
   justify-content: center;
   gap: 6px 26px;
-  margin-top: 18px;
+  margin: 16px 0 4px;
   color: var(--muted);
   font-size: 14.5px;
 }
@@ -538,6 +529,50 @@ html[lang='en'] h2 {
 }
 .legend span + span i {
   background: var(--teal);
+}
+
+/* The features without a picture: a grid of short cards. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+.grid li {
+  position: relative;
+  padding: 26px 26px 28px;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.grid li:hover {
+  border-color: rgba(45, 212, 191, 0.4);
+  transform: translateY(-3px);
+}
+.grid .num {
+  display: block;
+  margin-bottom: 6px;
+  background: linear-gradient(95deg, var(--amber), var(--teal));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font: 700 15px/1.6 var(--mono);
+}
+.grid h3 {
+  margin-bottom: 8px;
+  font-size: 21px;
+  line-height: 1.55;
+}
+html[lang='en'] .grid h3 {
+  font-size: 19px;
+  line-height: 1.35;
+  letter-spacing: -0.3px;
+}
+.grid p {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.85;
 }
 
 /* The features, each beside its picture. */
@@ -613,6 +648,7 @@ html[lang='en'] .zig h3 {
   font-weight: 500;
 }
 .mark {
+  cursor: help;
   padding: 2px 12px;
   border-radius: 8px;
   border: 1px solid rgba(232, 120, 90, 0.3);
@@ -812,6 +848,14 @@ html[lang='en'] .trio h3 {
 }
 .trio .by {
   color: var(--dim);
+}
+.trio .by a {
+  margin: 0;
+  font-size: inherit;
+  border-bottom: 1px solid rgba(143, 233, 220, 0.35);
+}
+.trio .by a::after {
+  content: none;
 }
 .foot {
   display: flex;
@@ -1027,9 +1071,6 @@ html[lang='en'] .sheet h1 {
     animation-name: fade;
     animation-delay: 0.7s;
   }
-  .f2 {
-    animation-delay: 0.9s;
-  }
 }
 @keyframes rise {
   from {
@@ -1090,6 +1131,13 @@ html[lang='en'] .sheet h1 {
   .trio {
     grid-template-columns: minmax(0, 1fr);
   }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* On a narrow screen the glows sit right behind the headline: quieter there. */
+  .glow {
+    opacity: 0.4;
+  }
   .row {
     grid-template-columns: minmax(0, 1fr);
     padding: 18px 18px;
@@ -1112,6 +1160,9 @@ html[lang='en'] .sheet h1 {
 @media (max-width: 599px) {
   .top .get {
     display: none;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .top {
     padding-inline-end: 18px;

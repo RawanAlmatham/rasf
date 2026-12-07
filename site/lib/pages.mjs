@@ -1,6 +1,15 @@
 // The pages of the site as HTML: the landing page and the user guide, each in Arabic and English.
 import { markdown } from './markdown.mjs';
-import { FORMATS, LINE, MARKS, REPO, SLOGAN, STRINGS, THEME_DOTS } from './strings.mjs';
+import {
+  AUTHOR_SITE,
+  FORMATS,
+  LINE,
+  MARKS,
+  REPO,
+  SLOGAN,
+  STRINGS,
+  THEME_DOTS,
+} from './strings.mjs';
 
 const LATEST = `${REPO}/releases/latest`;
 const escape = (text) =>
@@ -85,7 +94,7 @@ const line = (isolated) =>
     : `<span dir="ltr" class="flat">${LINE.key}: "${LINE.before}${LINE.inner}${LINE.after}",</span>`;
 
 const marks = (s) =>
-  `<div class="marks"><span class="zero">${s.float.zero}</span>${MARKS.map((mark) => `<span class="mark" dir="ltr">${mark}</span>`).join('')}</div>`;
+  `<div class="marks"><span class="zero">${s.features.same.zero}</span>${MARKS.map((mark) => `<abbr class="mark" dir="ltr" lang="en" title="${escape(s.features.same.names[mark])}">${mark}</abbr>`).join('')}</div>`;
 
 /** The landing page. `root` is the way from the page back to the root of the site. */
 export function landing(lang, root) {
@@ -94,11 +103,11 @@ export function landing(lang, root) {
   const img = (name) => `${root}img/${name}.png`;
   const f = s.features;
   const d = s.download;
-  const system = (os, name, asset) => `
+  const system = (os, asset) => `
     <div class="os" data-os="${os}" data-yours="${d.yours}">
-      <b lang="en" dir="ltr">${name}</b><span>${d[os].note}</span>
+      <b>${s.systems[os]}</b><span>${d[os].note}</span>
       <a class="go" data-asset="${asset}" href="${LATEST}">${d[os].main}</a>
-      <p class="more">${d[os].more.map(([label, key]) => `<a data-asset="${key}" href="${LATEST}">${label}</a>`).join('')}</p>
+      ${d[os].more.length ? `<p class="more">${d[os].more.map(([label, key]) => `<a data-asset="${key}" href="${LATEST}">${label}</a>`).join('')}</p>` : ''}
     </div>`;
   const row = (flip, title, text, art) => `
   <div class="zig${flip ? ' flip' : ''}">
@@ -120,25 +129,18 @@ ${header(s, root, 'home')}
     <p class="sub">${s.sub}</p>
     <div class="cta">
       <a class="btn" href="#download" data-hero>${['windows', 'mac', 'linux', 'none'].map((os) => `<span data-os-is="${os}">${s.get[os]}</span>`).join('')}</a>
-      <span class="other"><span class="label">${s.others}</span>${[
-        ['windows', 'Windows'],
-        ['mac', 'macOS'],
-        ['linux', 'Linux'],
-      ]
-        .map(
-          ([os, name]) => `<a href="#download" data-os-not="${os}" lang="en" dir="ltr">${name}</a>`,
-        )
+      <span class="other"><span class="label">${s.others}</span>${['windows', 'mac', 'linux']
+        .map((os) => `<a href="#download" data-os-not="${os}">${s.systems[os]}</a>`)
         .join('')}</span>
     </div>
   </div>
   <div class="scene">
     <div class="tilt"><div class="win">${crop(img(p.window), s.window, WHOLE, true)}</div></div>
     <div class="float f1"><small>${s.float.side}</small>${crop(img(p.window), s.float.sideAlt, p.side, true)}</div>
-    <div class="float f2"><b aria-hidden="true">✓</b><div>${s.float.same}<br><span>${s.float.zero}</span></div></div>
   </div>
 </section>
 
-<ul class="band" dir="ltr" lang="en" aria-label="${s.formats}">${FORMATS.map((format) => `<li>${format}</li>`).join('')}</ul>
+<ul class="band" dir="ltr" aria-label="${s.formats}">${FORMATS.map((format) => `<li lang="en">${format}</li>`).join('')}<li class="etc" lang="${s.lang}" dir="${s.dir}">${s.moreFormats}</li></ul>
 
 <section class="part center" id="why">
   <span class="eyebrow">${s.why.eyebrow}</span>
@@ -147,14 +149,15 @@ ${header(s, root, 'home')}
   <div class="glass twice">
     <div class="row"><div class="who">${s.why.ordinary}<small>${s.why.ordinaryNote}</small></div><div class="code">${line(false)}</div></div>
     <div class="row ok"><div class="who">${s.why.rasf}<small>${s.why.rasfNote}</small></div><div class="code">${line(true)}</div></div>
+    <p class="legend"><span><i></i>${s.why.fromRight}</span><span><i></i>${s.why.fromLeft}</span></p>
   </div>
-  <p class="legend"><span><i></i>${s.why.fromRight}</span><span><i></i>${s.why.fromLeft}</span></p>
 </section>
 
 <section class="part" id="features">
   <div class="center"><span class="eyebrow">${f.eyebrow}</span><h2>${f.title}</h2></div>
-  ${row(false, f.same.title, f.same.text, `<div class="frame"><div class="big">${marks(s)}</div></div>`)}
-  ${row(true, f.fields.title, f.fields.text, `<div class="frame">${crop(img(p.fields[0]), f.fields.alt, p.fields[1])}</div>`)}
+  <ul class="grid">${f.list.map((item, i) => `<li class="glass"><span class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><h3>${item.title}</h3><p>${item.text}</p></li>`).join('')}</ul>
+  ${row(false, f.fields.title, f.fields.text, `<div class="frame">${crop(img(p.fields[0]), f.fields.alt, p.fields[1])}</div>`)}
+  ${row(true, f.same.title, f.same.text, `<div class="frame"><div class="big">${marks(s)}</div></div>`)}
   ${row(false, f.marks.title, f.marks.text, `<div class="frame">${crop(img(PICTURES.marks[0]), f.marks.alt, PICTURES.marks[1])}</div>`)}
   <div class="zig flip">
     <div class="say"><i class="dash"></i><h3>${f.themes.title}</h3><p>${f.themes.text}</p>
@@ -167,14 +170,14 @@ ${header(s, root, 'home')}
 
 <section class="part" id="download">
   <div class="center"><span class="eyebrow">${d.eyebrow}</span><h2>${d.title}</h2></div>
-  <div class="systems">${system('windows', 'Windows', 'setup')}${system('mac', 'macOS', 'macArm')}${system('linux', 'Linux', 'deb')}
+  <div class="systems">${system('windows', 'setup')}${system('mac', 'macArm')}${system('linux', 'deb')}
   </div>
   <p class="dlnote">${d.note}</p>
   <p class="release"><span data-release hidden>${d.version} <b data-version dir="ltr"></b> · </span><a href="${LATEST}">${d.all}</a></p>
   <div class="trio">
     <article class="glass" id="guide"><small>${s.cards.guide.label}</small><h3>${s.cards.guide.title}</h3><p>${s.cards.guide.text}</p><a href="${root}${PATHS[lang].guide}">${s.cards.guide.link}</a></article>
     <article class="glass" id="source"><small>${s.cards.source.label}</small><h3>${s.cards.source.title}</h3><p>${s.cards.source.text}</p><a href="${REPO}" rel="noopener">${s.cards.source.link}</a></article>
-    <article class="glass" id="about"><small>${s.cards.about.label}</small><h3>${s.cards.about.title}</h3><p>${s.cards.about.text}</p><span class="by">${s.cards.about.by}</span></article>
+    <article class="glass" id="about"><small>${s.cards.about.label}</small><h3>${s.cards.about.title}</h3><p>${s.cards.about.text}</p><span class="by">${s.cards.about.by} <a href="${AUTHOR_SITE}" rel="noopener">${s.cards.about.author}</a></span></article>
   </div>
 </section>
 </main>

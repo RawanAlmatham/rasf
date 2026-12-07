@@ -79,7 +79,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-073 | Settings is a window in the middle of the app, its sections on the side, with a live example beside the options | Agreed |
 | D-074 | Help and About Rasf in the settings window and the menu; the language of the window is asked for at the first start | Agreed |
 | D-075 | The app's identifier stays io.github.qunaieer.rasf | Agreed |
-| D-076 | Version numbers in one place, test versions 1.0.0-beta.N, and a release made from a tag as a draft that is published by hand | Agreed |
+| D-076 | Version numbers in one place, test versions 1.0.0-beta.N, and a release made from a tag as a draft that is published by hand | Agreed; the portable zip dropped by D-084 |
 | D-077 | New versions: asked once at the first start, looked for at most every three days, offered in a bar over the file; portable copies are only told | Agreed |
 | D-078 | The first releases are not code-signed; free signing (SignPath Foundation) is applied for after the repository is public | Agreed |
 | D-079 | While the repository is private, no GitHub Actions run by itself: tests run locally | Agreed; ended by D-083 |
@@ -87,6 +87,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-081 | The site: one night page in the colours of the identity | Agreed |
 | D-082 | WebKit and Firefox: one place has one answer, and what is accepted | Agreed |
 | D-083 | Going public: the source is public from version 1.0.0-beta.1 | Agreed |
+| D-084 | Version 1 publishes no portable zip | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -1245,7 +1246,7 @@ How versions are numbered, now and after the launch, and how work on `main` beco
 - **Semantic versions,** `MAJOR.MINOR.PATCH`: the last number for fixes, the middle one for something new, the first when something that worked stops working. Test versions carry a label: the versions before the launch are **`1.0.0-beta.1`, `1.0.0-beta.2`, …**, then **`1.0.0`**. `0.9.x` was considered; a version below 1 says "still changing, may break what you rely on", and many projects stay there for years for that reason. `1.0.0-beta.N` says more exactly what these are: test versions of the first release, which is what the scope of version 1 now is.
 - **The version is written in one place:** the root `package.json`. `tauri.conf.json` points there, and the page reads it for About (`apps/web/src/version.ts`, which replaced the placeholder of D-074). `Cargo.toml` and the workspaces' own `package.json` keep `0.0.0`.
 - **A release is made from a tag** `v<version>` on `main`: the Release workflow builds the three systems and fills a **draft** release, which is then published by hand. The steps, the files and the key are in [releasing.md](releasing.md).
-- **The files:** a Windows installer per user (no administrator rights, Arabic or English by the system's language, the "Open with" question of D-039 in both), a portable Windows zip (D-024), a dmg for Apple silicon and one for Intel, a deb, an rpm and an AppImage, `SHA256SUMS.txt`, and the updater's files. Every installer carries `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt` (the fonts' SIL Open Font License among them).
+- **The files:** a Windows installer per user (no administrator rights, Arabic or English by the system's language, the "Open with" question of D-039 in both), a portable Windows zip (D-024; no longer published, D-084), a dmg for Apple silicon and one for Intel, a deb, an rpm and an AppImage, `SHA256SUMS.txt`, and the updater's files. Every installer carries `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt` (the fonts' SIL Open Font License among them).
 - **macOS and Linux offer Rasf in "Open with"** for the same types as Windows, never as the default program (`tauri.macos.conf.json`, `tauri.linux.conf.json`).
 - **Uninstalling keeps the user's settings** unless they tick "Delete the application data" in the Windows uninstaller.
 
@@ -1353,6 +1354,15 @@ Changes D-079: the repository is public, so GitHub Actions run again.
 
 - **The source is public from version 1.0.0-beta.1.** Development happens in this repository.
 - **GitHub's free services for public projects** carry the site (GitHub Pages, D-081) and the release builds on the three systems (GitHub Actions, D-076). Free code signing for open source becomes possible (D-078).
+
+## D-084 Version 1 publishes no portable zip
+
+Changes D-076: a release no longer carries `Rasf_<v>_x64_portable.zip`. The site, the guide and `releasing.md` offer the Windows installer only.
+
+- **The portable mode itself stays in the app** (D-024, D-039): a `rasf-settings.json` beside the program still keeps everything in that folder. Only the published zip is dropped.
+- **The site describes Rasf as a text editor** that respects Arabic: any text file opens (unknown endings as plain text), and JSON, XML, YAML and Markdown are the formats it knows best.
+
+**Why:** the first version keeps to one Windows download; a portable copy can come back later without a change to the app.
 
 ## Milestones
 

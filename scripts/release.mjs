@@ -3,8 +3,8 @@
 //
 //   node scripts/release.mjs collect <target-triple> <platform> <out-dir>
 //     After `tauri build` for one system: copies the installers into
-//     <out-dir> under clear names, makes the portable zip on Windows, and
-//     writes updater-<platform>.json, the part of latest.json for that system.
+//     <out-dir> under clear names, and writes updater-<platform>.json, the
+//     part of latest.json for that system.
 //
 //   node scripts/release.mjs updater-config <out-file> [endpoint]
 //     Writes the Tauri config merged into a release build: updater files on,
@@ -15,7 +15,6 @@
 //     After every system: joins the parts into latest.json, the file the
 //     app's updater reads, and writes SHA256SUMS.txt for every file.
 
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   copyFileSync,
@@ -55,25 +54,6 @@ function collect(target, platform, out) {
   if (platform.startsWith('windows')) {
     const setup = only(join(bundle, 'nsis'), (n) => n.endsWith('-setup.exe'));
     updaterFile = put(setup, `Rasf_${version}_x64-setup.exe`);
-    // Portable: the program, the marker that turns portable mode on (an empty
-    // settings file, D-024), and the licence texts.
-    const portable = join(out, 'portable');
-    rmSync(portable, { recursive: true, force: true });
-    mkdirSync(portable);
-    copyFileSync(join(release, 'rasf-desktop.exe'), join(portable, 'Rasf.exe'));
-    writeFileSync(join(portable, 'rasf-settings.json'), '');
-    copyFileSync(join(root, 'LICENSE'), join(portable, 'LICENSE.txt'));
-    copyFileSync(
-      join(root, 'apps/desktop/src-tauri/notices/THIRD-PARTY-NOTICES.txt'),
-      join(portable, 'THIRD-PARTY-NOTICES.txt'),
-    );
-    const zip = join(out, `Rasf_${version}_x64_portable.zip`);
-    execFileSync('powershell', [
-      '-NoProfile',
-      '-Command',
-      `Compress-Archive -Path '${portable}\\*' -DestinationPath '${zip}' -Force`,
-    ]);
-    rmSync(portable, { recursive: true });
   } else if (platform.startsWith('darwin')) {
     const arch = platform.endsWith('aarch64') ? 'aarch64' : 'x64';
     put(

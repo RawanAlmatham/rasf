@@ -14,6 +14,7 @@ export const LINE = {
 /** The marks an editor could add to force a direction. Rasf adds none. */
 export const MARKS = ['RLM', 'LRM', 'RLE', 'RLI', 'PDF'];
 
+/** Examples of what Rasf opens: any text file opens, these are the ones it knows best. */
 export const FORMATS = ['JSON', 'XML', 'YAML', 'Markdown', 'TXT'];
 
 /** The five themes, with one colour of each for its dot. */
@@ -25,6 +26,9 @@ export const THEME_DOTS = {
   diriyah: '#b5804a',
 };
 
+/** The site of the author, linked from his name. */
+export const AUTHOR_SITE = 'https://www.qunaieer.com';
+
 export const STRINGS = {
   ar: {
     lang: 'ar',
@@ -32,12 +36,12 @@ export const STRINGS = {
     name: 'رصف',
     title: 'رصف: رصفٌ يليق بالعربية',
     description:
-      'محرر يعرض النص العربي داخل ملفاتك التقنية كما كُتب، ولا يغيّر في الملف حرفاً. مجاني ومفتوح المصدر.',
+      'محرر للملفات النصية يراعي طبيعة العربية، ويتيح التحرير متعدد الاتجاهات دون الإخلال ببنية النصوص. مجاني ومفتوح المصدر.',
     other: { label: 'English', lang: 'en' },
     nav: {
       why: 'لماذا رصف',
       features: 'المزايا',
-      download: 'التنزيل',
+      download: 'التحميل',
       guide: 'الدليل',
       source: 'مفتوح المصدر',
       about: 'حول',
@@ -45,25 +49,25 @@ export const STRINGS = {
     skip: 'إلى المحتوى',
     pill: 'الإصدار التجريبي 1.0 · مجاني ومفتوح المصدر',
     headline: ['رصفٌ يليق', 'بالعربية'],
-    sub: 'محرر يعرض النص العربي داخل ملفاتك التقنية كما كُتب، ولا يغيّر في الملف حرفاً.',
+    sub: 'محرر للملفات النصية يراعي طبيعة العربية، ويتيح التحرير متعدد الاتجاهات دون الإخلال ببنية النصوص.',
+    systems: { windows: 'ويندوز', mac: 'ماك', linux: 'لينكس' },
     get: {
-      windows: 'تنزيل لويندوز',
-      mac: 'تنزيل لـ macOS',
-      linux: 'تنزيل لـ Linux',
-      none: 'التنزيل',
+      windows: 'تحميل لويندوز',
+      mac: 'تحميل لماك',
+      linux: 'تحميل للينكس',
+      none: 'التحميل',
     },
     others: 'أنظمة أخرى:',
     window: 'نافذة رصف وفيها ملف JSON: الصيغة من اليسار، وكل نص عربي من اليمين',
     float: {
       side: 'اتجاه كل سطر: يسار، تلقائي، يمين',
       sideAlt: 'مفاتيح الاتجاه في شريط رصف: يمين، تلقائي، يسار',
-      same: 'الملف لم يتغيّر',
-      zero: 'صفر محارف مضافة',
     },
-    formats: 'الصيغ التي يفتحها رصف',
+    formats: 'أمثلة لما يفتحه رصف',
+    moreFormats: 'وغيرها',
     why: {
-      eyebrow: 'لماذا رصف',
-      title: ['الجملة التي كتبتها،', 'بالترتيب الذي كتبتها به'],
+      eyebrow: 'لماذا رصف؟',
+      title: ['نصك كما كتبته،', 'بالترتيب الذي أردته'],
       lead: 'حين تجتمع العربية والإنجليزية في سطر، تبدّل المحررات مواضع الكلمات. رصف يعرض كل نص في اتجاهه.',
       ordinary: 'محرر عادي',
       ordinaryNote: 'نصفا الجملة تبادلا المكان',
@@ -74,19 +78,53 @@ export const STRINGS = {
     },
     features: {
       eyebrow: 'المزايا',
-      title: 'ماذا يفعل رصف بملفك؟',
-      same: {
-        title: 'لا يغيّر فيه شيئاً',
-        text: 'الاتجاه على الشاشة فقط. لا محارف خفية تُضاف، وما تحفظه بلا تعديل يطابق الأصل بايتاً ببايت.',
-      },
+      title: 'ما يقدّمه رصف للنص العربي',
+      list: [
+        {
+          title: 'التحديد لا يتقطّع',
+          text: 'حدّد نصاً يجمع العربية والإنجليزية فيبقى التحديد قطعة واحدة كما تراه، وتتحرك الأسهم وHome وEnd حيث تتوقع.',
+        },
+        {
+          title: 'لغة الكتابة تتبع المؤشر',
+          text: 'ضع المؤشر في كلمة عربية تكتب بالعربية، وفي كلمة إنجليزية تكتب بالإنجليزية، دون تبديل لوحة المفاتيح. وعلَم صغير على المؤشر يدلّك على لغة الحرف التالي.',
+        },
+        {
+          title: 'بحث يفهم العربية',
+          text: 'يتجاهل التشكيل وأشكال الألف والهمزة والتطويل، ويعامل التاء المربوطة كالهاء والألف المقصورة كالياء.',
+        },
+        {
+          title: 'الأرقام كما تريد',
+          text: 'بضغطة تختار ما تكتبه: 123 أو ١٢٣، أياً كان ما تعطيه لوحة المفاتيح.',
+        },
+        {
+          title: 'جهة لكل سطر',
+          text: 'يسار أو تلقائي أو يمين: السطر العربي من اليمين والإنجليزي من اليسار، أو كل الأسطر في جهة واحدة.',
+        },
+        {
+          title: 'تنبيهات تحمي الملف',
+          text: 'فاصلة عربية «،» أو أرقام عربية حيث تلزم الصيغة علاماتها: يعلّمها رصف، ويُصلح أغلبها بضغطة.',
+        },
+      ],
       fields: {
         title: 'يحوّل القيم إلى حقول',
-        text: 'في عرض الحقول تكتب داخل القيمة، والأقواس والفواصل وعلامات الاقتباس خارج يدك.',
+        text: 'في عرض الحقول تصبح كل قيمة مربعاً تكتب فيه، فيسهل تعديل القيم العربية، وتبقى الأقواس والفواصل وعلامات الاقتباس بعيدة عن يدك.',
         alt: 'عرض الحقول في ملف JSON: كل قيمة في مربع',
+      },
+      same: {
+        title: 'لا يغيّر في ملفك شيئاً',
+        text: 'بعض المحررات تضيف علامات اتجاه خفية لتجميل العرض، فتتغير القيم ويتعطل ما يقرأ الملف. رصف يضبط الاتجاه على الشاشة فقط، وما تحفظه دون تعديل يطابق الأصل بايتاً ببايت.',
+        zero: 'علامات خفية لا يضيفها رصف أبداً',
+        names: {
+          RLM: 'علامة من اليمين إلى اليسار',
+          LRM: 'علامة من اليسار إلى اليمين',
+          RLE: 'بداية تضمين من اليمين إلى اليسار',
+          RLI: 'بداية عزل من اليمين إلى اليسار',
+          PDF: 'نهاية التضمين (ليست صيغة الملفات)',
+        },
       },
       marks: {
         title: 'يكشف المحارف الخفية',
-        text: 'علامات الاتجاه والمسافات غير المرئية تظهر بأسمائها، وتزيلها بضغطة.',
+        text: 'النص المنسوخ من Word أو الويب أو تطبيقات المراسلة يحمل أحياناً علامات لا تُرى، فيفشل البحث أو المقارنة دون سبب ظاهر. رصف يُظهرها بأسمائها، ويزيلها بضغطة.',
         alt: 'ملف فيه علامات اتجاه خفية، وكل علامة ظاهرة باسمها',
       },
       themes: {
@@ -97,24 +135,24 @@ export const STRINGS = {
       },
     },
     download: {
-      eyebrow: 'التنزيل',
-      title: 'جرّبه على ملف من ملفاتك.',
+      eyebrow: 'التحميل',
+      title: 'جرّب رصف الآن',
       yours: 'نظامك',
       windows: {
-        note: '10 و 11 · بلا صلاحيات مدير',
-        main: 'تنزيل المثبّت',
-        more: [['النسخة المحمولة (zip)', 'portable']],
+        note: 'ويندوز 10 و11 · لا يحتاج صلاحيات المدير',
+        main: 'تحميل المثبّت',
+        more: [],
       },
       mac: {
-        note: 'Apple silicon و Intel',
-        main: 'تنزيل لمعالجات Apple',
+        note: 'معالجات Apple وIntel',
+        main: 'تحميل لمعالجات Apple',
         more: [['لمعالجات Intel', 'macIntel']],
       },
       linux: {
-        note: 'Ubuntu و Debian و Fedora وغيرها',
-        main: 'تنزيل deb',
+        note: 'Ubuntu وDebian وFedora وغيرها',
+        main: 'تحميل حزمة deb',
         more: [
-          ['rpm', 'rpm'],
+          ['حزمة rpm', 'rpm'],
           ['AppImage', 'appimage'],
         ],
       },
@@ -139,7 +177,8 @@ export const STRINGS = {
         label: 'حول',
         title: 'لماذا «رصف»؟',
         text: 'الرَّصْف ضمُّ الحجارة حتى تستوي طريقاً. ورصف يفعل ذلك بالسطور.',
-        by: 'طوّره فارس القنيعير',
+        by: 'طوّره',
+        author: 'فارس القنيعير',
       },
     },
     footer: 'رخصة MIT',
@@ -157,7 +196,7 @@ export const STRINGS = {
     name: 'Rasf',
     title: 'Rasf: an editor worthy of Arabic',
     description:
-      'Rasf shows the Arabic text inside your technical files the way it was written, and never changes a byte of the file. Free and open source.',
+      'A text editor that respects how Arabic works: edit in both directions without breaking the structure of your text. Free and open source.',
     other: { label: 'العربية', lang: 'ar' },
     nav: {
       why: 'Why Rasf',
@@ -170,7 +209,8 @@ export const STRINGS = {
     skip: 'Skip to the content',
     pill: 'Version 1.0 beta · free and open source',
     headline: ['An editor worthy', 'of Arabic'],
-    sub: 'Rasf shows the Arabic text inside your technical files the way it was written, and never changes a byte of the file.',
+    sub: 'A text editor that respects how Arabic works: edit in both directions without breaking the structure of your text.',
+    systems: { windows: 'Windows', mac: 'macOS', linux: 'Linux' },
     get: {
       windows: 'Download for Windows',
       mac: 'Download for macOS',
@@ -183,13 +223,12 @@ export const STRINGS = {
     float: {
       side: 'The side of every line: Left, Auto, Right',
       sideAlt: 'The direction switch in the Rasf strip: Left, Auto, Right',
-      same: 'The file has not changed',
-      zero: 'Zero characters added',
     },
-    formats: 'The formats Rasf opens',
+    formats: 'Examples of what Rasf opens',
+    moreFormats: 'and more',
     why: {
-      eyebrow: 'Why Rasf',
-      title: ['The sentence you wrote,', 'in the order you wrote it'],
+      eyebrow: 'Why Rasf?',
+      title: ['Your text as you wrote it,', 'in the order you meant'],
       lead: 'When Arabic and English meet on one line, editors move the words around. Rasf shows each text in its own direction.',
       ordinary: 'An ordinary editor',
       ordinaryNote: 'the two halves of the sentence changed places',
@@ -200,19 +239,53 @@ export const STRINGS = {
     },
     features: {
       eyebrow: 'Features',
-      title: 'What does Rasf do to your file?',
-      same: {
-        title: 'It changes nothing in it',
-        text: 'Direction is on the screen only. No hidden characters are added, and a file saved without edits is the original, byte for byte.',
-      },
+      title: 'What Rasf does for Arabic text',
+      list: [
+        {
+          title: 'Selection stays in one piece',
+          text: 'Select across Arabic and English and the selection stays one piece, as you see it. The arrows, Home and End go where you expect.',
+        },
+        {
+          title: 'The keyboard follows the caret',
+          text: 'Put the caret in an Arabic word and you type Arabic; in an English word, English. No switching the keyboard. A small flag on the caret shows the language of the next letter.',
+        },
+        {
+          title: 'Search that knows Arabic',
+          text: 'It can ignore diacritics, the forms of alef and hamza, and tatweel, and treat teh marbuta as heh and alef maksura as yeh.',
+        },
+        {
+          title: 'Your choice of digits',
+          text: 'One click chooses what you type: 123 or ١٢٣, whatever the keyboard gives.',
+        },
+        {
+          title: 'A side for every line',
+          text: 'Left, Auto or Right: Arabic lines from the right and English lines from the left, or every line on one side.',
+        },
+        {
+          title: 'Warnings that protect the file',
+          text: 'An Arabic comma «،» or Arabic digits where the format needs its own are marked, and most are fixed in one click.',
+        },
+      ],
       fields: {
         title: 'It turns values into fields',
-        text: 'In the Fields view you type inside the value. Brackets, commas and quotes stay out of your way.',
+        text: 'In the Fields view every value becomes a box you type in, so Arabic values are easy to edit, and brackets, commas and quotes stay out of your way.',
         alt: 'The Fields view in a YAML file: every value in a box',
+      },
+      same: {
+        title: 'It changes nothing in your file',
+        text: 'Some editors add hidden direction marks to make the display look right, which changes the values and breaks whatever reads the file. Rasf sets direction on the screen only, and a file saved without edits is the original, byte for byte.',
+        zero: 'Hidden marks Rasf never adds',
+        names: {
+          RLM: 'Right-to-left mark',
+          LRM: 'Left-to-right mark',
+          RLE: 'Right-to-left embedding',
+          RLI: 'Right-to-left isolate',
+          PDF: 'Pop directional formatting (not the file type)',
+        },
       },
       marks: {
         title: 'It shows the hidden characters',
-        text: 'Direction marks and invisible spaces appear by name, and one press removes them.',
+        text: 'Text copied from Word, the web or a messaging app sometimes carries characters you cannot see, and search or comparison fails for no visible reason. Rasf shows them by name and removes them in one click.',
         alt: 'A file with hidden direction marks, each one shown by its name',
       },
       themes: {
@@ -230,12 +303,12 @@ export const STRINGS = {
     },
     download: {
       eyebrow: 'Download',
-      title: 'Try it on one of your own files.',
+      title: 'Try Rasf now',
       yours: 'Your system',
       windows: {
-        note: '10 and 11 · no administrator rights',
+        note: 'Windows 10 and 11 · no administrator rights',
         main: 'Download the installer',
-        more: [['Portable version (zip)', 'portable']],
+        more: [],
       },
       mac: {
         note: 'Apple silicon and Intel',
@@ -244,9 +317,9 @@ export const STRINGS = {
       },
       linux: {
         note: 'Ubuntu, Debian, Fedora and others',
-        main: 'Download deb',
+        main: 'Download the deb package',
         more: [
-          ['rpm', 'rpm'],
+          ['rpm package', 'rpm'],
           ['AppImage', 'appimage'],
         ],
       },
@@ -271,7 +344,8 @@ export const STRINGS = {
         label: 'About',
         title: 'Why “Rasf”?',
         text: 'In Arabic, rasf is laying stones side by side until they make a road. Rasf does that with lines of text.',
-        by: 'Made by Fares Al-Qunaieer',
+        by: 'Developed by',
+        author: 'Fares Al-Qunaieer',
       },
     },
     footer: 'MIT licence',
