@@ -9,7 +9,7 @@ name: Site
 #
 #   push:
 #     branches: [main]
-#     paths: ['site/**', 'docs/guide/**', 'docs/m0/screenshots/tauri-windows/**']
+#     paths: ['site/**', 'docs/guide/**']
 on:
   workflow_dispatch:
 

@@ -12,7 +12,7 @@ export const PATHS = {
   en: { home: 'en/', guide: 'en/guide/' },
 };
 
-/** The window pictures the pages use, by language. They come from docs/m0/screenshots/tauri-windows. */
+/** The window pictures the pages use, by language. They are in site/img (see docs/site.md). */
 export const PICTURES = {
   ar: {
     window: 'theme-rasf-light',

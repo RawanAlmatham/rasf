@@ -26,7 +26,7 @@ npm run site:serve    builds, and serves it at http://localhost:4321 (rebuilt wh
 ## Where the content comes from
 
 - **The guide page** is made from `docs/guide/ar.md` and `en.md` at build time. Edit the guide there; the site follows. Its own list of contents and its link to the other language are left out, because the page has them at the side and in the bar.
-- **The window pictures** are the ones in `docs/m0/screenshots/tauri-windows` (the real Windows window), shown whole or in part. A new capture of the same name updates the site. The parts are given in the picture's own pixels in `PICTURES` in `pages.mjs`.
+- **The window pictures** are in `site/img`: captures of the real Windows window, shown whole or in part. To change one, build the app (`npm run desktop:build`), take the window pictures again with `bash apps/desktop/scripts/ci-screenshots.sh tmp/window`, and copy the new picture of the same name from `tmp/window` into `site/img`. The parts are given in the picture's own pixels in `PICTURES` in `pages.mjs`.
 - **The fonts** are copied from the `@fontsource` packages the app already uses. The site calls no outside service for fonts, and has no tracking and no cookies.
 
 ## Downloads

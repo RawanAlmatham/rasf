@@ -36,11 +36,11 @@ Arabic content reads right to left and syntax stays left to right.
 
 | Format | Screenshot | Result |
 |---|---|---|
-| JSON | [reading-json.png](screenshots/chromium-win32/reading-json.png), [reading-json-escapes.png](screenshots/chromium-win32/reading-json-escapes.png) | Pass |
-| XML | [reading-xml.png](screenshots/chromium-win32/reading-xml.png) | Pass |
-| YAML | [reading-yaml.png](screenshots/chromium-win32/reading-yaml.png) | Pass |
-| Markdown | [reading-markdown.png](screenshots/chromium-win32/reading-markdown.png) | Pass |
-| The 100 mixed lines | [reading-mixed-catalogue.png](screenshots/chromium-win32/reading-mixed-catalogue.png) | Pass, with the notes below |
+| JSON | `reading-json.png`, `reading-json-escapes.png` | Pass |
+| XML | `reading-xml.png` | Pass |
+| YAML | `reading-yaml.png` | Pass |
+| Markdown | `reading-markdown.png` | Pass |
+| The 100 mixed lines | `reading-mixed-catalogue.png` | Pass, with the notes below |
 
 ## M0 check 2: shaping
 
@@ -48,8 +48,8 @@ Letters stay joined across colour boundaries and with diacritics.
 
 | Case | Screenshot | Result |
 |---|---|---|
-| A highlight that starts and ends inside a word, through diacritics, and through a Lam-Alef pair | [shaping-across-colour-boundaries.png](screenshots/chromium-win32/shaping-across-colour-boundaries.png) | Pass |
-| Diacritics, Lam-Alef, Tatweel, joiners, presentation forms, decomposed letters, emoji | `shaping-*.png` in the same folder | Pass |
+| A highlight that starts and ends inside a word, through diacritics, and through a Lam-Alef pair | `shaping-across-colour-boundaries.png` | Pass |
+| Diacritics, Lam-Alef, Tatweel, joiners, presentation forms, decomposed letters, emoji | `shaping-*.png` | Pass |
 
 Syntax colouring never splits a word: colours change at token boundaries, and regions wrap the colouring, not the other way round.
 
@@ -67,7 +67,7 @@ These are how the Unicode standard orders mixed text. Every browser and editor s
 
 ## Other findings
 
-- **Direction characters already in a file** (such as U+200F) are shown as visible markers and do not change the layout: the reader sees what is in the file. They are never removed or added. This is decision D-016 (proposed). See [direction-controls.png](screenshots/chromium-win32/direction-controls.png).
+- **Direction characters already in a file** (such as U+200F) are shown as visible markers and do not change the layout: the reader sees what is in the file. They are never removed or added. This is decision D-016 (proposed). See `direction-controls.png`.
 - **Mixed content in XML** (`text <b>bold</b> text`): each piece of text is its own region, and the pieces sit left to right in file order. A sentence broken by inline tags therefore reads piece by piece. A decision for the XML module.
 - **Italic Arabic:** emphasis is italic in left-to-right text and a colour in right-to-left text, because slanted Arabic is hard to read.
 - **Fonts:** Arabic letters use a system Arabic font (Segoe UI, Geeza Pro, Noto) mapped onto the Arabic ranges; code uses a monospaced font. No font is shipped. Font choice is a design decision for M2.

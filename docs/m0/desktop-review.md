@@ -1,6 +1,6 @@
 # Desktop window: hand review
 
-M0 check 5 asks for checks 1 to 3 in the real Tauri window, on each system's own web engine. Automated browser tests already cover Chromium, WebKit and Firefox (see [browser-results.md](browser-results.md)). This review covers what they cannot: the real window, native dialogs, input methods and keyboard switching.
+M0 check 5 asks for checks 1 to 3 in the real Tauri window, on each system's own web engine. Automated browser tests already cover Chromium, WebKit and Firefox (`npm run test:e2e:all`). This review covers what they cannot: the real window, native dialogs, input methods and keyboard switching.
 
 During development only Windows is reviewed by hand (decision D-021). The Linux and macOS columns are for the review before release.
 
@@ -12,7 +12,7 @@ Write the results in the table at the end.
 |---|---|
 | Windows | Build it: `npm run desktop:build`, then run `apps/desktop/src-tauri/target/release/rasf-desktop.exe`. Or download `desktop-windows-latest` from the latest Desktop workflow run and run the installer. Windows may warn that the installer is unsigned (decision D-011): choose "More info" then "Run anyway". |
 | Linux (WSL) | One-time setup in PowerShell: `wsl --install -d Ubuntu`, then restart if asked and create the Linux user. Download `desktop-ubuntu-latest` from the latest Desktop workflow run and unzip it. In Ubuntu: `sudo apt update && sudo apt install -y fonts-noto-core`, then `sudo apt install ./Rasf_0.1.0_amd64.deb` from the unzipped folder (Windows drives are under `/mnt/c/...`). Start it with `rasf-desktop`; the window opens on the Windows desktop (WSLg). If the window stays blank, start it with `WEBKIT_DISABLE_DMABUF_RENDERER=1 rasf-desktop`. |
-| macOS | No Mac: review the screenshots in [screenshots/tauri-macos/](screenshots/tauri-macos/), taken by the Desktop workflow. Newer ones are in the `desktop-macos-latest` artifact of each run. |
+| macOS | No Mac: review the screenshots in the `desktop-macos-latest` artifact of the latest Desktop workflow run. |
 
 ## What to check
 

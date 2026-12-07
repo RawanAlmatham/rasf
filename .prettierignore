@@ -8,6 +8,8 @@ dist/
 coverage/
 test-results/
 playwright-report/
+tmp/
+.claude/
 
 # Markdown is written by hand; table re-padding would make doc diffs noisy.
 *.md

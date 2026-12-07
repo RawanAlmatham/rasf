@@ -3,7 +3,7 @@
 // differ between systems, so pixels are evidence for a reviewer, not a test.
 //
 // Files go to test-results/screenshots/<engine>-<system>/, or to the folder
-// in RASF_SCREENSHOT_DIR (npm run screenshots writes to docs/m0/screenshots).
+// in RASF_SCREENSHOT_DIR (npm run screenshots writes to tmp/screenshots).
 
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';

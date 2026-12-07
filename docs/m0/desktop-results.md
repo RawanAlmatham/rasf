@@ -7,7 +7,7 @@ The Tauri 2 app (`apps/desktop`) shows apps/web's built site in a native window,
 | Web engine | WebView2 158 (Chromium) | WKWebView (WebKit) | WebKitGTK 4.1 (WebKit) |
 | Builds in CI | ✅ | ✅ (Apple silicon) | ✅ |
 | Runs | ✅ on the test machine and in CI | ✅ in CI | ✅ in CI (virtual display) |
-| Window drawn correctly | ✅ | ✅ [screenshots](screenshots/tauri-macos/) | ✅ [screenshots](screenshots/tauri-linux/) |
+| Window drawn correctly | ✅ | ✅ (Desktop workflow screenshots) | ✅ (Desktop workflow screenshots) |
 | Hand review of checks 1–3 | ✅ | before release (D-021) | before release (D-021) |
 
 ## Installer size

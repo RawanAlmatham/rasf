@@ -16,7 +16,7 @@ A check alone takes 6 to 10 ms for 1 MB and 50 to 85 ms for 10 MB (JSON and YAML
 
 ## Update: the editor adapter rebuilt
 
-The two weak points below were looked at again when the editor adapter was rebuilt. Same machine, same files, same script; the new raw results are in [results/](results/) (`speed-chromium-headed-adapter.json`, `speed-chromium-headed-throttle4-adapter.json`, `speed-work-chromium*.json`).
+The two weak points below were looked at again when the editor adapter was rebuilt. Same machine, same files, same script.
 
 | Typing, key press to the next frame | M0 | After the rebuild |
 |---|---|---|
@@ -76,7 +76,7 @@ Targets set before M0.
 - **Machine:** AMD Ryzen 9 9950X (16 cores), 157 GB memory, Windows 11 Pro 10.0.26200. This is a fast machine, so the runs with the processor slowed 4x (Chrome DevTools CPU throttling) stand in for an ordinary laptop.
 - **Engines:** Chromium 159 in a real window (Playwright, drawing with the graphics card); the Tauri release build with WebView2 158. The window is 1100 x 800 in both.
 - **Files:** `npm run fixtures:large` writes about 1 MB and 10 MB per format, filled with the mixed-content catalogue in real content positions, plus `long-line-1mb.json`, a minified JSON array on one line. They go to the system temp folder and are not committed. The same command always gives the same bytes.
-- **Script:** `npm run speed -- --headed` (Chromium), `-- --headed --throttle 4`, `-- --target tauri`. The Tauri window is reached through WebView2's DevTools port. The raw results are in [results/](results/) (`speed-*.json`).
+- **Script:** `npm run speed -- --headed` (Chromium), `-- --headed --throttle 4`, `-- --target tauri`. The Tauri window is reached through WebView2's DevTools port. The raw results are written to `tmp/speed/` and are not kept.
 - **Open:** median of 3 opens.
 - **Typing:** 10 characters, then Enter and Backspace, at the start, middle and end of the file, 60 ms apart. Each delay runs from the input event to just after the next frame.
 - **Scrolling:** 10 jumps across the file (time until drawn), then 40 wheel steps (longest frame).
@@ -116,7 +116,7 @@ The app's processes grow by 20–30 MB with a 10 MB file open.
 | large-10mb.md | 199 ms | 89 ms | 186 ms | 223 ms |
 | long-line-1mb.json | 297 ms | 798 ms | 2,257 ms | 320 ms |
 
-Chromium at full speed gives nearly the same numbers as the Tauri window (see `results/speed-chromium-headed.json`).
+Chromium at full speed gives nearly the same numbers as the Tauri window.
 
 ## The weak points, and what causes them
 

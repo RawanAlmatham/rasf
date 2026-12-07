@@ -91,7 +91,7 @@ export function files() {
     }
   }
   for (const name of pictureNames())
-    out.push([`img/${name}.png`, join(repo, 'docs/m0/screenshots/tauri-windows', `${name}.png`)]);
+    out.push([`img/${name}.png`, join(repo, 'site/img', `${name}.png`)]);
   for (const name of readdirSync(join(repo, 'docs/guide/images')))
     out.push([`img/guide/${name}`, join(repo, 'docs/guide/images', name)]);
   out.push(['img/rasf-symbol.svg', join(repo, 'assets/icon/rasf-symbol.svg')]);

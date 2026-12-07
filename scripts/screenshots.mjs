@@ -1,5 +1,5 @@
-// Runs the screenshot tests and files the pictures under docs/m0/screenshots,
-// so they can be reviewed and committed.
+// Runs the screenshot tests and files the pictures under tmp/screenshots so
+// they can be reviewed. They are not committed.
 //
 //   npm run screenshots                       all engines
 //   npm run screenshots -- --project=chromium one engine
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const staging = join(root, 'test-results', 'screenshots');
-const target = join(root, 'docs', 'm0', 'screenshots');
+const target = join(root, 'tmp', 'screenshots');
 
 rmSync(staging, { recursive: true, force: true });
 const result = spawnSync(

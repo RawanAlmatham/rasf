@@ -12,6 +12,9 @@ coverage/
 test-results/
 playwright-report/
 
+# Temporary work: screenshots, reports and measurements made by the scripts
+tmp/
+
 # Local settings and secrets
 .env
 .env.*
@@ -33,5 +36,5 @@ Thumbs.db
 apps/desktop/src-tauri/gen/
 apps/desktop/src-tauri/notices/
 
-# Local AI working files, never committed
+# Local working files, never committed
 .claude/

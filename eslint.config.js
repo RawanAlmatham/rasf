@@ -14,6 +14,8 @@ export default tseslint.config(
       'playwright-report/**',
       '**/src-tauri/target/**',
       '**/src-tauri/gen/**',
+      '.claude/**',
+      'tmp/**',
     ],
   },
   js.configs.recommended,

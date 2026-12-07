@@ -6,7 +6,7 @@ How Rasf looks and sounds. Chosen from four mockups (decisions D-025 and D-026).
 
 ![The window, Arabic and dark](images/window-markdown-arabic.png)
 
-The window as built: [the file](images/window-json.png), [Arabic and dark, with the Markdown preview](images/window-markdown-arabic.png), [Settings](design/window/window-settings.png), [Colours in Settings](design/window/window-settings-colours.png), [the command box](design/window/window-command-box.png), [the shortcuts](design/window/window-shortcuts-arabic.png). The ten themes: [design/themes/](design/themes/).
+The window as built: [the file](images/window-json.png), [Arabic and dark, with the Markdown preview](images/window-markdown-arabic.png). Pictures of the other parts of the window and of the ten themes are taken by `bash apps/desktop/scripts/ci-screenshots.sh tmp/window` after `npm run desktop:build`.
 
 ## The idea: Paper
 

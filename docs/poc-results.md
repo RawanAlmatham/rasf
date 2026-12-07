@@ -23,8 +23,8 @@ Check 5 is met in the narrower form chosen in D-021: browser engines are tested 
 
 | Check | Where |
 |---|---|
-| 1, 2 | [m0/direction-proof.md](m0/direction-proof.md), screenshots in [m0/screenshots/](m0/screenshots/) |
-| 3 | [m0/caret-behaviour.md](m0/caret-behaviour.md) (the expected behaviour, test by test), [m0/browser-results.md](m0/browser-results.md) (results per engine and system) |
+| 1, 2 | [m0/direction-proof.md](m0/direction-proof.md) |
+| 3 | [m0/caret-behaviour.md](m0/caret-behaviour.md) (the expected behaviour, test by test); results per engine and system come from `npm run test:e2e:all` |
 | 4 | `packages/core/test/file.test.ts`, `packages/editor/test/profile.test.ts`, `e2e/files.spec.ts` |
 | 5 | [m0/desktop-results.md](m0/desktop-results.md), [m0/desktop-review.md](m0/desktop-review.md) |
 | 6 | [m0/speed.md](m0/speed.md) |

@@ -24,9 +24,9 @@
 //             editor; for Tauri also the working set of all app processes.
 
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus, totalmem, release, platform } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 import { defaultLargeFixturesDir } from '../fixtures/generate-large.mjs';
@@ -402,10 +402,10 @@ const out =
   outFile ??
   join(
     root,
-    'docs',
-    'm0',
-    'results',
+    'tmp',
+    'speed',
     `speed-${target}${headed ? '-headed' : ''}${throttle > 1 ? `-throttle${throttle}` : ''}.json`,
   );
+mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(report, null, 2) + '\n');
 console.log(`\nSaved ${out}`);

@@ -4,7 +4,7 @@ Result: **predictable on Chromium, WebKit and Firefox**, after fixing eight gaps
 
 > **Update (decision D-034).** This file is the record of M0. The arrow-key tables, the selection table, Home and End and the side the caret takes at a boundary have changed: the current reference is [../caret.md](../caret.md). The Backspace, Delete, typing and file tables below still hold as written.
 
-This file was the reference for later regression tests. The tests are in `e2e/`; the ids here match the test names. Results per engine: [browser-results.md](browser-results.md). Screenshots: [screenshots/](screenshots/).
+This file was the reference for later regression tests. The tests are in `e2e/`; the ids here match the test names. Results per engine: `npm run test:e2e:all`.
 
 Run them with `npm run test:e2e` (add `-- --project=webkit` for one engine).
 
