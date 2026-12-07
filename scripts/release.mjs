@@ -124,8 +124,9 @@ function finish(dir, tag) {
     platforms,
   };
   writeFileSync(join(dir, 'latest.json'), `${JSON.stringify(latest, null, 2)}\n`);
-  const sums = readdirSync(dir)
-    .filter((n) => n !== 'SHA256SUMS.txt')
+  const sums = readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name !== 'SHA256SUMS.txt')
+    .map((entry) => entry.name)
     .sort()
     .map(
       (n) =>

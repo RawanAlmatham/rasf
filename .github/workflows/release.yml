@@ -58,7 +58,10 @@ jobs:
         shell: bash
         run: |
           version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+          # A test version (1.0.0-beta.1) is marked as a pre-release.
+          prerelease=""
+          case "$version" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag $prerelease \
             --title "Rasf $version" --notes-file "docs/releases/$version.md"
 
   build:
@@ -177,9 +180,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          gh release download "$GITHUB_REF_NAME" --dir assets
-          node scripts/release.mjs finish assets "$GITHUB_REF_NAME"
+          # Outside the checkout: the repository has a folder named assets of its own.
+          dir="$RUNNER_TEMP/release"
+          gh release download "$GITHUB_REF_NAME" --dir "$dir"
+          node scripts/release.mjs finish "$dir" "$GITHUB_REF_NAME"
           for part in $(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name | select(startswith("updater-"))'); do
             gh release delete-asset "$GITHUB_REF_NAME" "$part" --yes
           done
-          gh release upload "$GITHUB_REF_NAME" assets/latest.json assets/SHA256SUMS.txt --clobber
+          gh release upload "$GITHUB_REF_NAME" "$dir/latest.json" "$dir/SHA256SUMS.txt" --clobber
