@@ -90,7 +90,7 @@ const header = (s, root, page) => {
   return `<a class="skip" href="#main">${s.skip}</a>
 <header class="top">
   <a class="logo" href="${page === 'home' ? '#top' : home || './'}"><img src="${root}img/rasf-symbol.svg" alt="" width="30" height="30">${s.name}</a>
-  <nav aria-label="${s.name}">
+  <nav id="menu" aria-label="${s.name}">
     <a href="${to('why')}">${s.nav.why}</a>
     <a href="${to('features')}">${s.nav.features}</a>
     <a href="${to('download')}">${s.nav.download}</a>
@@ -100,6 +100,8 @@ const header = (s, root, page) => {
   </nav>
   <a class="lang" data-umami-event="language" lang="${s.other.lang}" hreflang="${s.other.lang}" href="${root}${PATHS[s.other.lang][page]}">${s.other.label}</a>
   <a class="get" href="${to('download')}">${s.nav.download}</a>
+  <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="${s.menu.open}" data-open="${s.menu.open}" data-close="${s.menu.close}"><i></i><i></i><i></i></button>
+  <div class="scrim" aria-hidden="true"></div>
 </header>`;
 };
 

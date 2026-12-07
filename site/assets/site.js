@@ -1,5 +1,38 @@
-// The site's one script: the download links follow the newest published release.
-// Without it, or when the answer does not come, every link opens the page of the releases.
+// The site's one script: the menu on small screens, and download links that follow the
+// newest published release. Without it, or when the answer does not come, every download
+// link opens the page of the releases.
+
+// On a small screen the menu is a panel that slides in from the side (style.css).
+(() => {
+  const button = document.querySelector('.burger');
+  const menu = document.getElementById('menu');
+  if (!button || !menu) return;
+  const root = document.documentElement;
+  const isOpen = () => root.classList.contains('menu-open');
+  const set = (open) => {
+    root.classList.toggle('menu-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? button.dataset.close : button.dataset.open);
+  };
+  button.addEventListener('click', () => {
+    set(!isOpen());
+    if (isOpen()) menu.querySelector('a')?.focus({ preventScroll: true });
+  });
+  document.querySelector('.scrim')?.addEventListener('click', () => set(false));
+  menu.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) set(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isOpen()) return;
+    set(false);
+    button.focus();
+  });
+  // Wide again: the menu is the row in the bar, never an open panel.
+  matchMedia('(min-width: 900px)').addEventListener('change', (wide) => {
+    if (wide.matches) set(false);
+  });
+})();
+
 (() => {
   // The list, newest first, and not "latest": that one leaves out a release marked as a pre-release.
   const RELEASES = 'https://api.github.com/repos/qunaieer/rasf/releases?per_page=1';
