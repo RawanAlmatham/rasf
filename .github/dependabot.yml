@@ -8,6 +8,13 @@ updates:
       interval: weekly
     versioning-strategy: increase
     open-pull-requests-limit: 5
+    ignore:
+      # TypeScript 7 waits until typescript-eslint supports it.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # The Node types follow the Node version in .nvmrc (22).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       # CodeMirror updates get their own pull request so they can be judged
       # on their own against the Arabic fixtures.
@@ -31,6 +38,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # Kept at the version Tauri uses, so the app has one copy of it.
+      - dependency-name: windows-sys
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
     groups:
       tauri:
         patterns: ['tauri*']
