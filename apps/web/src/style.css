@@ -37,6 +37,13 @@
   font-size: 14px;
 }
 
+/* Where the engine draws the Naskh face badly at these sizes (WebKitGTK on
+   Linux), the interface takes its Arabic from IBM Plex Sans Arabic (D-088). */
+:root.sans-interface-arabic {
+  --f-ui: 'Rasf Serif', 'Rasf Sans Arabic', Georgia, 'Times New Roman', serif;
+  --f-code: 'Rasf Mono', 'Rasf Sans Arabic', Consolas, 'SF Mono', Menlo, monospace;
+}
+
 /* Arabic letters look smaller than Latin ones at the same size. */
 :root[lang='ar'] {
   font-size: 15px;

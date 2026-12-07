@@ -83,6 +83,12 @@ export class DesktopHost implements Host {
    * bar and draws these three buttons. Closing goes through the
    * same question about unsaved changes as any other way of closing.
    */
+  /**
+   * Linux: WebKitGTK draws the interface's Naskh face with its dots out of
+   * place at small sizes, so the interface takes IBM Plex Sans Arabic (D-088).
+   */
+  readonly sansInterfaceArabic = /Linux/.test(navigator.userAgent);
+
   /** macOS: the system's three buttons sit over the strip's left end (D-087). */
   readonly systemButtonsOnStrip = /Mac/.test(navigator.platform);
 

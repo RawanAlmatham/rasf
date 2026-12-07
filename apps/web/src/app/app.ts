@@ -108,6 +108,12 @@ export interface PageHost extends Host {
    */
   readonly systemButtonsOnStrip?: boolean;
   /**
+   * True where the web engine draws the interface's Naskh face badly at its
+   * small sizes (WebKitGTK on Linux): the interface takes its Arabic from IBM
+   * Plex Sans Arabic instead (D-088).
+   */
+  readonly sansInterfaceArabic?: boolean;
+  /**
    * Present when the host keeps the settings text itself (the desktop app: a
    * file in the per-user folder, decision D-024). Without it the page keeps
    * the text in the browser's storage.
@@ -332,6 +338,7 @@ export class App {
   readonly #overlay: HTMLElement;
 
   constructor(root: HTMLElement, host: PageHost, settings: SettingsStore, options: AppOptions) {
+    if (host.sansInterfaceArabic) document.documentElement.classList.add('sans-interface-arabic');
     this.host = host;
     this.settings = settings;
     this.#options = options;

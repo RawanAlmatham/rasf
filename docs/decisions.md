@@ -91,6 +91,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-085 | The features of the landing page: one tile each, the comparison first | Agreed |
 | D-086 | The site counts visits without cookies, and is published on every change | Agreed |
 | D-087 | On macOS too the strip is the title bar | Agreed |
+| D-088 | On Linux the interface's Arabic is IBM Plex Sans Arabic | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -1399,6 +1400,15 @@ Changes D-035 for macOS, after the first review of the macOS window: the system 
 - **Linux keeps its system frame** for now.
 
 **Why:** the window should look the same on Windows and macOS: one row at the top, the file given the room.
+
+## D-088 On Linux the interface's Arabic is IBM Plex Sans Arabic
+
+The interface writes Arabic in Noto Naskh Arabic. On Linux the window's engine (WebKitGTK) draws that face badly at the interface's small sizes: dots out of place and thin letters. WebView2 on Windows and WebKit on macOS draw it well. Found in the first review of the Linux window.
+
+- **On Linux only,** the interface takes its Arabic from IBM Plex Sans Arabic (the default Arabic font of the text, D-026), which the same engine draws cleanly. Windows and macOS keep Noto Naskh.
+- **The desktop host says so** (`sansInterfaceArabic`); the page then uses the other face. The text of a file is not affected: it always uses the fonts chosen in Settings.
+
+**Why:** chosen between pictures of the two ways: keep the Naskh look where it is drawn well, and a clean interface on Linux.
 
 ## Milestones
 

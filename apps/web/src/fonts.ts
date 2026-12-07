@@ -102,7 +102,8 @@ const face = (family: string, src: string, weight: number, extra = ''): string =
 
 /**
  * The `@font-face` rules of the window itself: the interface fonts (Source
- * Serif 4 for Latin, Noto Naskh Arabic for Arabic), the font for key names,
+ * Serif 4 for Latin, Noto Naskh Arabic for Arabic, IBM Plex Sans Arabic where
+ * the engine draws Naskh badly), the font for key names,
  * and one face per bundled font for the font list in Settings. A browser
  * fetches a font file only when some text on screen needs it.
  */
@@ -111,6 +112,9 @@ export const windowFontCss: string = [
   face('Rasf Serif', woff2(serif600), 600),
   face('Rasf Naskh', woff2(naskh400), 400, `unicode-range: ${ARABIC_RANGES}; `),
   face('Rasf Naskh', woff2(naskh600), 600, `unicode-range: ${ARABIC_RANGES}; `),
+  // In place of the Naskh face where the engine draws it badly (D-088).
+  face('Rasf Sans Arabic', woff2(plexArabic400), 400, `unicode-range: ${ARABIC_RANGES}; `),
+  face('Rasf Sans Arabic', woff2(plexArabic700), 700, `unicode-range: ${ARABIC_RANGES}; `),
   face('Rasf Mono', woff2(geist400), 400),
   ...[...ARABIC_FONTS, ...LATIN_FONTS].map((font) =>
     face(sampleFamily(font.family), font.sources[0]?.src ?? '', 400),
