@@ -8,7 +8,7 @@
 //! file the user has open, only when the address written in that file leads
 //! to a file with the ending of a picture, and only up to a size.
 
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
 /// The longest address that is handed on.
@@ -116,7 +116,18 @@ pub fn picture_beside(file: &Path, written: &str) -> Option<PathBuf> {
         }
     }
     let name = unescape(name);
-    let path = file.parent()?.join(Path::new(&name));
+    // Only a place relative to the file's folder (D-065). A rooted path or a
+    // drive would leave it, and a network address (\\host\share\a.png) would
+    // make Windows connect to that machine and offer the user's credentials.
+    let relative = Path::new(&name);
+    if relative.has_root()
+        || relative
+            .components()
+            .any(|part| matches!(part, Component::Prefix(_)))
+    {
+        return None;
+    }
+    let path = file.parent()?.join(relative);
     let ending = path.extension()?.to_str()?.to_ascii_lowercase();
     PICTURE_ENDINGS.contains(&ending.as_str()).then_some(path)
 }
@@ -198,6 +209,19 @@ mod tests {
             "program.exe",
             "folder/",
             "no-ending",
+            // Not relative to the file's folder.
+            "/pictures/a.png",
+            "//host/share/a.png",
+            "%2F%2Fhost%2Fshare%2Fa.png",
+        ] {
+            assert_eq!(beside(written), None, "{written}");
+        }
+        #[cfg(windows)]
+        for written in [
+            r"\\host\share\a.png",
+            r"C:\pictures\a.png",
+            "C:a.png",
+            "D:/a.png",
         ] {
             assert_eq!(beside(written), None, "{written}");
         }

@@ -19,8 +19,9 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
+# Read-only by default; the jobs that publish ask for write access.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -31,8 +32,13 @@ jobs:
     name: Draft release
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The token is given only to the steps that need it, never left in .git/config.
+          persist-credentials: false
 
       - name: Check the tag, the version and the notes
         shell: bash
@@ -59,6 +65,8 @@ jobs:
     name: Build (${{ matrix.platform }})
     needs: draft
     if: always() && (needs.draft.result == 'success' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: write
     strategy:
       fail-fast: true
       matrix:
@@ -84,6 +92,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The token is given only to the steps that need it, never left in .git/config.
+          persist-credentials: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -153,8 +164,13 @@ jobs:
     needs: build
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The token is given only to the steps that need it, never left in .git/config.
+          persist-credentials: false
 
       - name: Write latest.json and SHA256SUMS.txt
         env:
