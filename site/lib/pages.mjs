@@ -1,4 +1,5 @@
-// The pages of the site as HTML: the landing page and the user guide, each in Arabic and English.
+// The pages of the site as HTML: the landing page, the user guide and the code signing policy,
+// each in Arabic and English.
 import { markdown } from './markdown.mjs';
 import {
   AUTHOR_SITE,
@@ -29,8 +30,8 @@ const escape = (text) =>
 
 /** Where each page lives under the root of the site. */
 export const PATHS = {
-  ar: { home: '', guide: 'guide/' },
-  en: { home: 'en/', guide: 'en/guide/' },
+  ar: { home: '', guide: 'guide/', signing: 'code-signing/' },
+  en: { home: 'en/', guide: 'en/guide/', signing: 'en/code-signing/' },
 };
 
 /** The window pictures the pages use, by language. They are in site/img (see docs/site.md). */
@@ -105,8 +106,8 @@ const header = (s, root, page) => {
 </header>`;
 };
 
-const footer = (s) =>
-  `<footer class="foot"><span>${s.name}</span><b lang="ar" dir="rtl">${SLOGAN}</b><span>${s.footer} · 2026</span></footer>`;
+const footer = (s, root) =>
+  `<footer class="foot"><span>${s.name}</span><b lang="ar" dir="rtl">${SLOGAN}</b><span>${s.footer} · 2026</span><a href="${root}${PATHS[s.lang].signing}">${s.signing.title}</a></footer>`;
 
 const line = (isolated) =>
   isolated
@@ -221,6 +222,7 @@ ${header(s, root, 'home')}
   <div class="systems">${system('windows', 'setup')}${system('mac', 'macArm')}${system('linux', 'deb')}
   </div>
   <p class="dlnote">${d.note}</p>
+  <p class="dlnote signing">${s.signing.download} <a href="${root}${PATHS[lang].signing}">${s.signing.title}</a></p>
   <p class="release"><span data-release hidden>${d.version} <b data-version dir="ltr"></b> · </span><a href="${RELEASES}">${d.all}</a></p>
   <div class="trio">
     <article class="glass" id="guide"><small>${s.cards.guide.label}</small><h3>${s.cards.guide.title}</h3><p>${s.cards.guide.text}</p><a data-umami-event="guide" href="${root}${PATHS[lang].guide}">${s.cards.guide.link}</a></article>
@@ -229,7 +231,7 @@ ${header(s, root, 'home')}
   </div>
 </section>
 </main>
-${footer(s)}
+${footer(s, root)}
 </div>
 <script src="${root}assets/site.js" defer></script>
 </body>
@@ -273,7 +275,34 @@ ${header(s, root, 'guide')}
 ${made.html}
   </article>
 </main>
-${footer(s)}
+${footer(s, root)}
+</div>
+<script src="${root}assets/site.js" defer></script>
+</body>
+</html>
+`;
+}
+
+/** The code signing policy, from its Markdown source in docs/code-signing. */
+export function policy(lang, root, source) {
+  const s = STRINGS[lang];
+  const made = markdown(source, {
+    link: (href) => {
+      const page = /^\.\.\/guide\/(ar|en)\.md$/.exec(href);
+      return page ? `${root}${PATHS[page[1]].guide}` : href;
+    },
+  });
+  return `${head(s, root, s.signing.title, PATHS[lang].signing, PATHS[s.other.lang].signing)}
+<body class="guide">
+<div class="page" id="top">
+<div class="glow g1"></div>
+${header(s, root, 'signing')}
+<main id="main" class="reader single">
+  <article class="sheet">
+${made.html}
+  </article>
+</main>
+${footer(s, root)}
 </div>
 <script src="${root}assets/site.js" defer></script>
 </body>

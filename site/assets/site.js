@@ -39,6 +39,7 @@
   /** How the file of each download ends (docs/releasing.md). */
   const ENDS = {
     setup: '_x64-setup.exe',
+    portable: '_x64_portable.zip',
     macArm: '_aarch64.dmg',
     macIntel: '_x64.dmg',
     deb: '_amd64.deb',

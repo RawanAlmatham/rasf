@@ -159,7 +159,93 @@ test.describe('New versions', () => {
       (window.rasf.app as unknown as { showSettings(section: string): void }).showSettings('about'),
     );
     await page.locator('#set-check-updates').click();
-    await expect(page.locator('#update-text')).toHaveText('You have the newest version.');
+    // Said under the button, not in the bar behind Settings.
+    await expect(page.locator('#set-update-text')).toHaveText('You have the newest version.');
+    await expect(page.locator('#update')).toBeHidden();
+    await expect(page.locator('#set-update-install')).toBeHidden();
+    // Closing Settings does not bring "nothing new" to the bar.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#update')).toBeHidden();
+  });
+
+  test('About shows a new version under its button and updates from there', async ({ page }) => {
+    await start(page, { version: '1.0.1' });
+    await page.locator('#first-run .first-run-choice[data-language="en"]').click();
+    await page.locator('#first-run-updates-no').click();
+    await page.evaluate(() =>
+      (window.rasf.app as unknown as { showSettings(section: string): void }).showSettings('about'),
+    );
+    await page.locator('#set-check-updates').click();
+    await expect(page.locator('#set-update-text')).toHaveText(
+      'A new version of Rasf is ready: 1.0.1',
+    );
+    await expect(page.locator('#set-update button:visible')).toHaveText([
+      'Update and restart',
+      "What's new",
+    ]);
+    await expect(page.locator('#update')).toBeHidden();
+    await page.locator('#set-update-install').click();
+    expect(await page.evaluate(() => window.fake.updateCalls())).toEqual(['check', 'install']);
+  });
+
+  test("the notes of a new version are read in About, in the window's language (D-093)", async ({
+    page,
+  }) => {
+    const notes = [
+      '**A new test version: quicker preview.** Text.',
+      '',
+      '**نسخة تجريبية جديدة: معاينة أسرع.** نص.',
+      '',
+      '## English',
+      '',
+      '- **The preview** follows typing.',
+      '- `latest.json` carries the notes.',
+      '',
+      '## العربية',
+      '',
+      '- **المعاينة** تتبع الكتابة.',
+      '- الملاحظات داخل `latest.json`.',
+      '',
+      '**Not signed:** a note after the lists.',
+    ].join('\n');
+    await start(page, { version: '1.0.1', notes });
+    await page.locator('#first-run .first-run-choice[data-language="ar"]').click();
+    await page.locator('#first-run-updates-yes').click();
+    // "What's new" in the bar opens the notes in About, not the browser.
+    await expect(page.locator('#update-news')).toHaveText('ما الجديد');
+    await page.locator('#update-news').click();
+    const panel = page.locator('#set-update-notes');
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('.update-notes-summary')).toHaveText(
+      'نسخة تجريبية جديدة: معاينة أسرع.',
+    );
+    await expect(panel.locator('li')).toHaveText([
+      'المعاينة تتبع الكتابة.',
+      'الملاحظات داخل latest.json.',
+    ]);
+    await expect(panel.locator('li b').first()).toHaveText('المعاينة');
+    expect(await page.evaluate(() => window.fake.links())).toEqual([]);
+    // "Details" opens the full page.
+    await expect(page.locator('#set-update-news')).toHaveText('التفاصيل');
+    await page.locator('#set-update-news').click();
+    expect(await page.evaluate(() => window.fake.links())).toEqual([
+      'https://github.com/qunaieer/rasf/releases/latest',
+    ]);
+  });
+
+  test('a new version found in About is announced in the bar once Settings closes', async ({
+    page,
+  }) => {
+    await start(page, { version: '1.0.1' });
+    await page.locator('#first-run .first-run-choice[data-language="en"]').click();
+    await page.locator('#first-run-updates-no').click();
+    await page.evaluate(() =>
+      (window.rasf.app as unknown as { showSettings(section: string): void }).showSettings('about'),
+    );
+    await page.locator('#set-check-updates').click();
+    await expect(page.locator('#set-update-install')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#update-text')).toHaveText('A new version of Rasf is ready: 1.0.1');
   });
 
   test('Help opens the whole user guide in the language of the window', async ({ page }) => {
@@ -172,7 +258,7 @@ test.describe('New versions', () => {
     await expect(page.locator('#set-help-guide')).toHaveText('دليل المستخدم الكامل');
     await page.locator('#set-help-guide').click();
     expect(await page.evaluate(() => window.fake.links())).toEqual([
-      'https://github.com/qunaieer/rasf/blob/main/docs/guide/ar.md',
+      'https://qunaieer.github.io/rasf/guide/',
     ]);
   });
 

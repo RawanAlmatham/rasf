@@ -8,6 +8,7 @@
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { installFakeHost } from './fake-desktop-host.ts';
 import { getText, openPage, platformName, select } from './support.ts';
 
 const shots = resolve(process.env['RASF_SCREENSHOT_DIR'] ?? 'test-results/screenshots');
@@ -395,13 +396,81 @@ test.describe('the settings page', () => {
     expect(previewFont[0]).toContain('JetBrains Mono');
     expect(previewFont[1]).toBe('14px');
 
-    // A font is a card written in its own face; there is no field for another font.
+    // A font is a card written in its own face.
     const face = await radio(page, 'latinFont', 'JetBrains Mono')
       .locator('b')
       .evaluate((sample) => getComputedStyle(sample).fontFamily);
     expect(face).toContain('JetBrains Mono');
-    await expect(page.locator('#set-latinFont-other')).toHaveCount(0);
-    await expect(page.locator('#set-arabicFont-other')).toHaveCount(0);
+  });
+
+  test('a font on this device can be named under the cards (D-092)', async ({ page }) => {
+    await openSettings(page, 'text');
+    const own = page.locator('#set-latinFont-own');
+    await expect(own).toHaveValue('');
+    await own.fill('Courier New');
+    await own.press('Enter');
+    expect(await setting(page, 'latinFont')).toBe('Courier New');
+    expect((await fonts(page)).latin.family).toBe('Courier New');
+    // No card is chosen, and the field says whether the device has the font.
+    await expect(page.locator('#set-latinFont [aria-checked="true"]')).toHaveCount(0);
+    await expect(page.locator('#set-latinFont-own-status')).toHaveText('Installed on this device');
+
+    const arabic = page.locator('#set-arabicFont-own');
+    await arabic.fill('No Such Font Here');
+    await arabic.press('Enter');
+    expect(await setting(page, 'arabicFont')).toBe('No Such Font Here');
+    await expect(page.locator('#set-arabicFont-own-status')).toHaveText(
+      'Not on this device: a fallback font is used',
+    );
+
+    // A card again: the field empties.
+    await radio(page, 'latinFont', 'JetBrains Mono').click();
+    await expect(own).toHaveValue('');
+    expect(await setting(page, 'latinFont')).toBe('JetBrains Mono');
+  });
+
+  test("the device's fonts are a list to choose from; the Arabic one has only Arabic fonts (D-094)", async ({
+    page,
+  }) => {
+    await installFakeHost(page, {
+      systemFonts: [
+        { family: 'Arial', arabic: true },
+        { family: 'Courier New', arabic: false },
+        { family: 'Tahoma', arabic: true },
+      ],
+    });
+    await openSettings(page, 'text');
+    const arabic = page.locator('#set-arabicFont-own');
+    const arabicList = page.locator('#set-arabicFont-own-list');
+    await arabic.click();
+    await expect(arabicList).toBeVisible();
+    await expect(arabicList.locator('[role="option"] span')).toHaveText(['Arial', 'Tahoma']);
+    // Each font is written in its own face.
+    const face = await arabicList
+      .locator('[role="option"] b')
+      .first()
+      .evaluate((sample) => sample.style.fontFamily);
+    expect(face).toContain('Arial');
+    // Typing narrows the list; the keys choose.
+    await arabic.fill('tah');
+    await expect(arabicList.locator('[role="option"]')).toHaveCount(1);
+    await arabic.press('ArrowDown');
+    await arabic.press('Enter');
+    expect(await setting(page, 'arabicFont')).toBe('Tahoma');
+    await expect(arabicList).toBeHidden();
+
+    // The Latin list has every font; Escape closes the list, not Settings.
+    const latin = page.locator('#set-latinFont-own');
+    await latin.click();
+    const latinList = page.locator('#set-latinFont-own-list');
+    await expect(latinList.locator('[role="option"]')).toHaveCount(3);
+    await latin.press('Escape');
+    await expect(latinList).toBeHidden();
+    await expect(page.locator('#settings-page')).toBeVisible();
+    // A click on a font chooses it.
+    await latin.click();
+    await latinList.getByText('Courier New').click();
+    expect(await setting(page, 'latinFont')).toBe('Courier New');
   });
 
   test('a size stops at its limits', async ({ page }) => {

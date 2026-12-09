@@ -47,7 +47,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-041 | Validation: errors from the parser, Arabic warnings with fixes, marks without underline | Agreed; one warning added later |
 | D-042 | Pasted text: inserted as received; a quiet offer to clean it or fit it to the format | Agreed |
 | D-043 | Invisible characters: one switch, name tags or signs, a list, removal only on request | Agreed |
-| D-044 | Markdown preview: drawn from the editor's own parse tree, no HTML from the file, nothing fetched unless asked | Agreed; its look, its sides, its links and its pictures beside the file changed by D-065 |
+| D-044 | Markdown preview: drawn from the editor's own parse tree, no HTML from the file, nothing fetched unless asked | Agreed; its look, its sides, its links and its pictures beside the file changed by D-065; its redraw pause and caret bar by D-089 |
 | D-045 | Five theme families, Rasf the default; a clear colour for every kind of token; colours a user can change; Geist Mono | Agreed; Desert replaced by Diriyah (D-068) |
 | D-046 | Settings is a sheet beside the file; theme tiles; a Colours part | Superseded by D-073 (a window in the middle; the colours inside Look); the theme tiles stand |
 | D-047 | Folding: collapse what is between brackets and tags, on screen only | Agreed |
@@ -80,18 +80,25 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-074 | Help and About Rasf in the settings window and the menu; the language of the window is asked for at the first start | Agreed |
 | D-075 | The app's identifier stays io.github.qunaieer.rasf | Agreed |
 | D-076 | Version numbers in one place, test versions 1.0.0-beta.N, and a release made from a tag as a draft that is published by hand | Agreed; the portable zip dropped by D-084 |
-| D-077 | New versions: asked once at the first start, looked for at most every three days, offered in a bar over the file; portable copies are only told | Agreed |
+| D-077 | New versions: asked once at the first start, looked for at most every three days, offered in a bar over the file; portable copies are only told | Agreed; a look from About is followed under its button (D-090) |
 | D-078 | The first releases are not code-signed; free signing (SignPath Foundation) is applied for after the repository is public | Agreed |
 | D-079 | While the repository is private, no GitHub Actions run by itself: tests run locally | Agreed; ended by D-083 |
 | D-080 | The slogan is «رصفٌ يليق بالعربية» (it was «لترصف السطور رصفاً») | Agreed |
 | D-081 | The site: one night page in the colours of the identity | Agreed |
 | D-082 | WebKit and Firefox: one place has one answer, and what is accepted | Agreed |
 | D-083 | Going public: the source is public from version 1.0.0-beta.1 | Agreed |
-| D-084 | Version 1 publishes no portable zip | Agreed |
+| D-084 | Version 1 publishes no portable zip | Superseded by D-091 |
 | D-085 | The features of the landing page: one tile each, the comparison first | Agreed |
 | D-086 | The site counts visits without cookies, and is published on every change | Agreed |
 | D-087 | On macOS too the strip is the title bar | Agreed |
 | D-088 | On Linux the interface's Arabic is IBM Plex Sans Arabic | Agreed |
+| D-089 | The preview follows typing at once when it can; the caret's bar is faint | Agreed |
+| D-090 | A look for a new version from About is followed under its button | Agreed |
+| D-091 | The portable zip is published again | Agreed |
+| D-092 | A font on this device can be named in Settings | Agreed; chosen from a list by D-094 |
+| D-093 | What is new in a version is read inside Rasf | Agreed |
+| D-094 | The fonts of the device are a list to choose from | Agreed |
+| D-095 | The full guide opens the guide page of the site | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -652,9 +659,9 @@ The preview is a page beside the source (chosen from pictures: "like a page"): a
 - **Raw HTML is never passed on.** Elements are created one by one and text is put in as text; nothing from the file is ever read as HTML, so nothing in a file can run. A few harmless tags inside a line are understood (`b`, `strong`, `i`, `em`, `s`, `del`, `u`, `sub`, `sup`, `kbd`, `code`, `mark`, `span`, `br`); other tags inside a line are dropped and their text kept; a block of HTML is shown as its source in a quiet box; comments are left out.
 - **Nothing is fetched unless asked.** A picture on the internet is a placeholder with its description, its address and a "Show picture" button that says which site it comes from; only that picture is then fetched, without a referrer, and it stays shown while the file is edited. A picture written into the file itself (a `data:` address) is shown at once, because showing it fetches nothing. A picture stored beside the file is a placeholder that says so: showing it needs the host to read that file (left for the desktop work, D-065). The desktop app's content policy now allows pictures from `https:` addresses, for this button only; no other part of the app creates a picture from a file's content.
 - **Links are shown, never followed.** A link has its address in its tooltip and no destination; a click on it, as anywhere in the preview, puts the caret at the matching place in the source.
-- **The two sides move together.** Scrolling either side scrolls the other (the side the user last touched leads). A click in the preview moves the caret to the matching place in the source and puts the keyboard there; selecting text in the preview to copy it does not. A thin bar in the preview's margin marks the block the caret is in, on the side that block starts from. F6 reaches the preview, and Escape goes back to the source.
+- **The two sides move together.** Scrolling either side scrolls the other (the side the user last touched leads). A click in the preview moves the caret to the matching place in the source and puts the keyboard there; selecting text in the preview to copy it does not. A thin bar in the preview's margin marks the block the caret is in, on the side that block starts from (made fainter and set apart by D-089). F6 reaches the preview, and Escape goes back to the source.
 - **Look.** The preview takes its colours from the theme. Arabic is set in the user's Arabic font, the rest of the text in the interface serif, and code in the user's Latin font; its sizes follow the size settings (one pixel larger than the larger of the two for text). **Emphasis does not slant Arabic letters** (an Arabic font has no slanted face, and a slant made by the browser reads badly): emphasised text gets a faint line under it, and Latin letters are also slanted.
-- **Large files.** After a change only the blocks that differ are made again; the blocks before and after stay as they are. The preview is drawn again after a pause in typing (0.12 s, plus 0.5 s per megabyte), so typing never waits for it. Above 1,500 blocks the browser lays out only the blocks near what is visible. Measured on a 1 MB file on Windows and Chromium: shown in about half a second, a keystroke takes about 30 ms as without the preview, and the redraw after a pause takes about 0.15 s.
+- **Large files.** After a change only the blocks that differ are made again; the blocks before and after stay as they are. The preview is drawn again after a pause in typing (0.12 s, plus 0.5 s per megabyte), so typing never waits for it (at once when drawing is quick, D-089). Above 1,500 blocks the browser lays out only the blocks near what is visible. Measured on a 1 MB file on Windows and Chromium: shown in about half a second, a keystroke takes about 30 ms as without the preview, and the redraw after a pause takes about 0.15 s.
 - **Shortcut:** Ctrl+Shift+M (in a browser tab the browser itself may take this key; the tool and the command box still work).
 
 **Known limits:** footnotes, mathematics and other syntax outside the dialect of D-032 show as written. Pictures beside the file are not shown, and links cannot be opened from the preview yet; both need a host method. The split is half and half and cannot be dragged. Tested on Windows and Chromium only (D-028).
@@ -1211,7 +1218,7 @@ Replaces D-046 ("Settings is a sheet beside the file") and its Colours part; wha
 - **Corners are rounded a little,** never into pills ("not very soft, only a little"): choices are joined buttons in one frame, 5 to 7 px. Rows are even: what a setting is, and at most one short line about it, on the leading side; its control on the other.
 - **Direction is said plainly, each setting with an example of what it does:** the side of the lines in new files, with three lines drawn where each would start; the line that begins with an English word, as two cards that each show that one line; the invisible characters, with a line that shows them by name, as a sign, or not at all.
 - **Short texts.** The long explanations of the typing language and of the side rule are gone from Settings; what a new user needs is in Help.
-- **A font is a card written in its own face.** The field for "another font on this computer" is removed.
+- **A font is a card written in its own face.** The field for "another font on this computer" is removed. (A field under the cards came back with D-092.)
 - **The two switches of typing read as in the strip:** `EN`, Auto, `ع`; and `123`, Auto, `١٢٣`. Auto is the default of both (for the digits: as the keyboard gives them, named Auto here too).
 - **"Restore the original settings" keeps the language of the window:** the one who presses it reads it in that language, and chose it.
 - **A narrow window:** the example gives way first (below 940 px); below 680 px the window fills the app and its sections become a row on top.
@@ -1363,6 +1370,8 @@ Changes D-079: the repository is public, so GitHub Actions run again.
 
 ## D-084 Version 1 publishes no portable zip
 
+**Superseded by D-091:** the portable zip is published again.
+
 Changes D-076: a release no longer carries `Rasf_<v>_x64_portable.zip`. The site, the guide and `releasing.md` offer the Windows installer only.
 
 - **The portable mode itself stays in the app** (D-024, D-039): a `rasf-settings.json` beside the program still keeps everything in that folder. Only the published zip is dropped.
@@ -1411,6 +1420,81 @@ The interface writes Arabic in Noto Naskh Arabic. On Linux the window's engine (
 - **The desktop host says so** (`sansInterfaceArabic`); the page then uses the other face. The text of a file is not affected: it always uses the fonts chosen in Settings.
 
 **Why:** chosen between pictures of the two ways: keep the Naskh look where it is drawn well, and a clean interface on Linux.
+
+## D-089 The preview follows typing at once when it can; the caret's bar is faint
+
+Changes two details of D-044.
+
+- **When the preview is drawn again.** It was always drawn after a pause in typing (0.12 s, plus 0.5 s per megabyte), so every change showed a moment late. Now the preview keeps how long its last drawing took, the browser's layout included. If that was at most 12 ms and the file has at most 200,000 characters, a change is drawn at once. Otherwise it waits for the pause as before. A slow computer, or a large file, keeps the pause by itself, so typing still never waits for the preview.
+- **The bar beside the block the caret is in** stands 22 pixels from its block (it was 12, which put it against the text and the list markers) and is drawn at 30 % of the accent colour (it was 75 %). It only says where the caret is; it is not part of the page.
+
+**Why:** in a small file the delay was the only thing between typing and seeing the result, and drawing again costs a few milliseconds there. The bar was strong enough to read as part of the content.
+
+## D-090 A look for a new version from About is followed under its button
+
+Changes D-077 for a look the user asks for.
+
+- **"Look for a new version" in Settings > About** has room around it and the accent colour. Pressed, it waits while the look is under way.
+- **What happens is shown right under it,** in a small panel: that Rasf is looking (a dotted ring, not a spinner: the design has no animation longer than a blink), "You have the newest version" with a tick, that the look failed, or the new version with "Update and restart" and "What's new" in place. A portable copy gets "Download page" there instead.
+- **The bar over the file stays away** while this is shown. When Settings closes, a new version that was found is announced in the bar as before; "nothing new" and a failed look are not.
+- **A version number is drawn left to right** inside an Arabic sentence, in the panel and in the bar ("1.0.0-beta.4", never "beta.4-1.0.0").
+
+**Why:** what the look found used to appear in the bar behind the Settings window, so the user had to close Settings and find it to update.
+
+## D-091 The portable zip is published again
+
+Changes D-084 back: every release carries `Rasf_<v>_x64_portable.zip` beside the Windows installer, made by the release script as before D-084: `Rasf.exe`, an empty `rasf-settings.json` that turns portable mode on (D-024), and the licence texts. The site offers it under the Windows download, and the guide says how to use it and how to remove it.
+
+- A portable copy is still not updated in place (D-077): it is told about a new version and sent to the download page.
+
+**Why:** users asked for a copy that runs from a folder or a USB stick without installing, and the portable mode was already in the app; only the published file was missing.
+
+## D-092 A font on this device can be named in Settings
+
+Changes one point of D-073, which had removed the field for another font. The settings file always took any font of the system by name (D-036); Settings showed only the fonts that come with Rasf, so a user could not find their own.
+
+- **Under the cards of the Arabic font and of the Latin font,** a field "A font on this device": the user types the font's name and presses Enter or leaves the field. Where the system lets the page list its fonts (Chromium asks the user once), the names are offered as one types; elsewhere the name is typed.
+- **The name is shown in its own face** beside the field, with a line that says whether the device has it ("Installed on this device", or "Not on this device: a fallback font is used"). A page cannot ask the system, so this is seen by measuring a sample in that font against two generic fonts.
+- **With a font of the device chosen, no card is chosen;** choosing a card again empties the field.
+- **The text of files only.** The interface keeps its own fonts. A font without Arabic letters still shows Arabic, from the fallback fonts (D-026). The file never changes (D-008).
+
+**Why:** users asked for their own fonts, and the editor already drew any installed font; only the way to choose it was missing.
+
+**Tested on Windows and Chromium only (D-028):** `e2e/settings.spec.ts`.
+
+## D-093 What is new in a version is read inside Rasf
+
+Changes D-077 and D-090 for "What's new". It opened the release page on GitHub in the browser: outside the app, English first, with many file names that do not matter to someone who only wants to update.
+
+- **`latest.json` carries the release notes** (`docs/releases/<version>.md`, both languages), not a link to them; the release script puts them there. A version without notes keeps the link.
+- **The panel under "Look for a new version"** in Settings > About shows, with the new version, its summary line and its list of changes in the language of the window. Bold and code are drawn as such; nothing in the notes is turned into HTML. The second button is then **Details**, which opens the full release page.
+- **"What's new" in the bar over the file** opens that panel in Settings, where "Update and restart" is beside the notes.
+- Versions before this one read the new `latest.json` as before: they do not use the notes.
+
+**Why:** the user reads what changed, in their language, where they decide to update.
+
+## D-094 The fonts of the device are a list to choose from
+
+Completes D-092: the name of a font no longer has to be known and typed.
+
+- **The desktop app reads the installed fonts** from the system's font folders (`apps/desktop/src-tauri/src/fonts.rs`, with the `fontdb` and `ttf-parser` crates, pure Rust on the three systems). Each family is listed once, with whether one of its faces has the Arabic letter beh. The list is read once per run, away from the window's thread; on Windows it takes well under a tenth of a second.
+- **The field "A font on this device" opens that list** under it, each font written in its own face with its name under it. Typing narrows the list; the arrow keys and Enter choose, a click chooses, Escape closes the list and not Settings. A name typed and left is still taken as it is.
+- **The list of the Arabic font has only fonts with Arabic letters.** The list of the Latin font has every font.
+- **Only names the window's engine draws by that name are offered.** A few fonts are known to the engine under other names (on Windows, for example, "Segoe UI Variable" and "Sitka", which it splits into several families); they would only fall back, so they are left out. Measured on one Windows computer: 188 of 211 families kept.
+- **The web version** has no such list; where the browser lets the page list the fonts (Chromium, after asking the user), those are offered, otherwise the name is typed.
+
+**Why:** a person picks a font by how it looks, not by its exact name; and an Arabic font that has no Arabic letters is no choice at all.
+
+**Tested on Windows and Chromium only (D-028):** `e2e/settings.spec.ts`, the Rust tests in `fonts.rs`. The build on macOS and Linux is checked by the Desktop workflow on GitHub.
+
+## D-095 The full guide opens the guide page of the site
+
+"The full user guide" in Settings > Help opened the guide's Markdown file on GitHub. It now opens the guide page of the site, in the language of the window (`guide/` for Arabic, `en/guide/` for English), in the system's browser.
+
+- **The address is the repository's Pages address** (`qunaieer.github.io/rasf/…`), which GitHub sends on to the site wherever it is published. The rule of D-048 stands: the project's domain name is not in the code.
+- **The button looks like the main action of a page of Settings,** as "Look for a new version" in About (D-090): room around it and the accent colour.
+
+**Why:** the site's guide is the one written for readers, with its pictures and its layout; the Markdown file on GitHub is the source.
 
 ## Milestones
 

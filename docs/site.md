@@ -1,6 +1,6 @@
 # The site
 
-The landing page of Rasf and the user guide, in Arabic and English. Decision D-081.
+The landing page of Rasf, the user guide and the code signing policy, in Arabic and English. Decision D-081.
 
 ## Build and look
 
@@ -16,7 +16,7 @@ npm run site:serve    builds, and serves it at http://localhost:4321 (rebuilt wh
 | File | Holds |
 |---|---|
 | `site/lib/strings.mjs` | Every word of the landing page, in both languages. Change wording here. |
-| `site/lib/pages.mjs` | The HTML of the landing page and of the guide page, and which window pictures they show. |
+| `site/lib/pages.mjs` | The HTML of the landing page, the guide page and the policy page, and which window pictures they show. |
 | `site/lib/markdown.mjs` | Turns the guide's Markdown into HTML. It covers what the guide uses: headings, lists, tables, pictures, links, bold, italic, code, `<kbd>`. |
 | `site/assets/style.css` | The look. Colours of the identity only: teal, amber, navy. |
 | `site/assets/site.js` | The one script: points the download links at the newest release. |
@@ -26,6 +26,7 @@ npm run site:serve    builds, and serves it at http://localhost:4321 (rebuilt wh
 ## Where the content comes from
 
 - **The guide page** is made from `docs/guide/ar.md` and `en.md` at build time. Edit the guide there; the site follows. Its own list of contents and its link to the other language are left out, because the page has them at the side and in the bar.
+- **The code signing policy** is made from `docs/code-signing/ar.md` and `en.md`, the same way. SignPath Foundation asks for it, and for a word beside the downloads that the project uses it; both pages link to it from the footer.
 - **The window pictures** are in `site/img`: captures of the real Windows window, shown whole or in part. To change one, build the app (`npm run desktop:build`), take the window pictures again with `bash apps/desktop/scripts/ci-screenshots.sh tmp/window`, and copy the new picture of the same name from `tmp/window` into `site/img`. The parts are given in the picture's own pixels in `PICTURES` in `pages.mjs`.
 - **The fonts** are copied from the `@fontsource` packages the app already uses. The site calls no outside service for fonts, and sets no cookies.
 
@@ -39,7 +40,7 @@ While there is no published release the API answers 404, and the links open the 
 
 ## Publishing
 
-GitHub Pages publishes the site, with "GitHub Actions" as the source: the **Site** workflow (`.github/workflows/site.yml`) runs on every push to `main` that changes the site or the guide, and can be started by hand. The project's domain name is not written anywhere in the site: all links inside it are relative, so it works under any address. The domain is set in the repository's Pages settings only.
+GitHub Pages publishes the site, with "GitHub Actions" as the source: the **Site** workflow (`.github/workflows/site.yml`) runs on every push to `main` that changes the site, the guide or the policy, and can be started by hand. The project's domain name is not written anywhere in the site: all links inside it are relative, so it works under any address. The domain is set in the repository's Pages settings only.
 
 ## Search engines and the visit counter (D-086)
 

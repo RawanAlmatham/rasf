@@ -31,6 +31,12 @@ interface Top {
 const LARGE = 1500;
 /** Room left above the block that is brought to the top, in pixels. */
 const MARGIN = 14;
+/** A drawing at most this long, in milliseconds, follows typing at once (D-089). */
+const QUICK_DRAW = 12;
+/** Above this many characters the preview always waits for a pause in typing. */
+const QUICK_LENGTH = 200_000;
+/** How far the caret's bar stands from its block, in pixels (D-089). */
+const BAR_GAP = 22;
 
 const SAME_TAG = new Set<string>([
   ...['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'blockquote', 'ul', 'ol', 'li', 'hr'],
@@ -150,6 +156,8 @@ export class Preview {
   /** The side the user is scrolling: the other one follows. */
   #driver: 'source' | 'preview' = 'source';
   #timer: ReturnType<typeof setTimeout> | undefined;
+  /** How long the last drawing took, in milliseconds, up to the next frame. */
+  #cost = Infinity;
   #frame = 0;
   readonly #pending = new Set<'source' | 'scrolled' | 'caret'>();
   /** How many more times the preview may be lined up again after the source moved. */
@@ -226,10 +234,14 @@ export class Preview {
     }
   }
 
-  /** Draws again after a short pause (longer for a large file), so typing stays quick. */
+  /**
+   * Draws again: at once when the last drawing was quick, else after a short
+   * pause (longer for a large file), so typing stays quick (D-089).
+   */
   refresh(): void {
     clearTimeout(this.#timer);
-    const pause = 120 + Math.min(1500, Math.floor(this.#editor.length / 2000));
+    const quick = this.#cost <= QUICK_DRAW && this.#editor.length <= QUICK_LENGTH;
+    const pause = quick ? 0 : 120 + Math.min(1500, Math.floor(this.#editor.length / 2000));
     this.#timer = setTimeout(() => this.#draw(), pause);
   }
 
@@ -251,6 +263,7 @@ export class Preview {
 
   #draw(): void {
     clearTimeout(this.#timer);
+    const started = performance.now();
     // A large file is read in steps; the first part is shown at once.
     const result = this.#editor.preview(30, !this.#drawn);
     if (!result) return;
@@ -263,6 +276,8 @@ export class Preview {
     if (!result.complete) this.#timer = setTimeout(() => this.#draw(), 16);
     if (this.#driver === 'source') this.#followSource();
     this.#markCaret();
+    // Placing the bar reads the layout, so the browser's layout of the change is counted too.
+    if (result.complete) this.#cost = performance.now() - started;
   }
 
   /** Replaces only the blocks that differ: the ones before and after a change stay as they are. */
@@ -622,7 +637,9 @@ export class Preview {
     this.#bar.style.height = `${String(element.offsetHeight)}px`;
     // On the side the block starts from: its own, or the one Left or Right moved it to.
     const onRight = (top.model.side ?? sideOf(top.model.dir)) === 'right';
-    const left = onRight ? element.offsetLeft + element.offsetWidth + 10 : element.offsetLeft - 12;
+    const left = onRight
+      ? element.offsetLeft + element.offsetWidth + BAR_GAP - 2
+      : element.offsetLeft - BAR_GAP;
     this.#bar.style.left = `${String(Math.max(2, left))}px`;
   }
 

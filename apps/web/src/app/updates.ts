@@ -11,9 +11,14 @@
 //   download page instead.
 // - A failed look says nothing; a failed update says so, and the working
 //   version stays.
+// - A look asked for in Settings > About is followed right under its button
+//   (looking, nothing new, no connection, or the new version with its
+//   buttons), so the update is done without leaving Settings; the bar stays
+//   away meanwhile.
 
 import type { App } from './app.ts';
-import { fill, h } from './dom.ts';
+import { h } from './dom.ts';
+import { readReleaseNotes, type NotePiece } from './release-notes.ts';
 
 /** What the host says about a newer version. */
 export interface AvailableVersion {
@@ -41,25 +46,97 @@ export function dueForCheck(lastCheck: number, now: number): boolean {
   return !(lastCheck > 0 && now >= lastCheck && now - lastCheck < CHECK_EVERY_MS);
 }
 
+type State = 'hidden' | 'checking' | 'found' | 'installing' | 'failed' | 'look-failed' | 'none';
+
+/**
+ * Puts a message with `{version}` in an element. The version is an element
+ * of its own, left to right: inside an Arabic sentence "1.0.0-beta.4" would
+ * otherwise be drawn as "beta.4-1.0.0".
+ */
+function withVersion(element: HTMLElement, template: string, version: string): void {
+  const [before = '', after = ''] = template.split('{version}');
+  if (!template.includes('{version}')) {
+    element.textContent = template;
+    return;
+  }
+  element.replaceChildren(
+    before,
+    h('bdi', { dir: 'ltr', class: 'update-version' }, version),
+    after,
+  );
+}
+
+/** A line of the notes as text, with bold and code drawn as such; never as HTML. */
+function drawn(pieces: readonly NotePiece[]): (string | HTMLElement)[] {
+  return pieces.map((piece) =>
+    piece.kind === 'bold'
+      ? h('b', {}, piece.text)
+      : piece.kind === 'code'
+        ? h('code', { dir: 'ltr' }, piece.text)
+        : piece.text,
+  );
+}
+
 export class UpdateFlow {
+  /** The bar over the file. */
   readonly element: HTMLElement;
+  /** What a look asked for in Settings > About shows, under its button. */
+  readonly panel: HTMLElement;
   readonly #app: App;
   readonly #text: HTMLElement;
   readonly #news: HTMLButtonElement;
   readonly #install: HTMLButtonElement;
   readonly #later: HTMLButtonElement;
+  readonly #panelMark: HTMLElement;
+  readonly #panelText: HTMLElement;
+  readonly #panelActions: HTMLElement;
+  readonly #panelInstall: HTMLButtonElement;
+  readonly #panelNews: HTMLButtonElement;
+  readonly #panelNotes: HTMLElement;
   #support: { readonly check: boolean; readonly install: boolean } | undefined;
   #found: AvailableVersion | undefined;
-  #state: 'hidden' | 'found' | 'installing' | 'failed' | 'look-failed' | 'none' = 'hidden';
+  #state: State = 'hidden';
+  /** Where the last look was asked for: it is followed there. */
+  #place: 'bar' | 'settings' = 'bar';
+  /** The button in About that looks now; it waits while a look is under way. */
+  checkButton: HTMLButtonElement | undefined;
 
   constructor(app: App) {
     this.#app = app;
+    this.#panelMark = h('span', { class: 'update-mark', 'aria-hidden': 'true' });
+    this.#panelText = h('span', { class: 'update-panel-text', id: 'set-update-text' });
+    this.#panelInstall = h('button', {
+      type: 'button',
+      class: 'button main',
+      id: 'set-update-install',
+      onclick: () => void this.#installNow(),
+    });
+    this.#panelNews = h('button', {
+      type: 'button',
+      class: 'button',
+      id: 'set-update-news',
+      onclick: () => this.#openReleases(),
+    });
+    this.#panelNotes = h('div', { class: 'update-notes', id: 'set-update-notes', hidden: true });
+    this.#panelActions = h(
+      'div',
+      { class: 'update-panel-actions' },
+      this.#panelInstall,
+      this.#panelNews,
+    );
+    this.panel = h(
+      'div',
+      { class: 'update-panel', id: 'set-update', role: 'status', hidden: true },
+      h('p', { class: 'update-panel-line' }, this.#panelMark, this.#panelText),
+      this.#panelNotes,
+      this.#panelActions,
+    );
     this.#text = h('span', { id: 'update-text' });
     this.#news = h('button', {
       type: 'button',
       class: 'button',
       id: 'update-news',
-      onclick: () => this.#openReleases(),
+      onclick: () => this.#showNews(),
     });
     this.#install = h('button', {
       type: 'button',
@@ -103,13 +180,24 @@ export class UpdateFlow {
     await this.check(false);
   }
 
+  /** True while a look or an update is under way. */
+  get busy(): boolean {
+    return this.#state === 'checking' || this.#state === 'installing';
+  }
+
   /**
    * Looks now. `told` says the user asked (the button in About): then "there
-   * is none" and a failed look are said too.
+   * is none" and a failed look are said too, and the look is followed under
+   * that button.
    */
   async check(told: boolean): Promise<void> {
     const host = this.#app.host.updates;
-    if (!host || !(await this.supported())) return;
+    if (!host || this.busy || !(await this.supported())) return;
+    this.#place = told ? 'settings' : 'bar';
+    if (told) {
+      this.#state = 'checking';
+      this.render();
+    }
     try {
       const found = await host.check();
       this.#app.settings.set({ updatesCheckedAt: Date.now() });
@@ -121,11 +209,22 @@ export class UpdateFlow {
     this.render();
   }
 
+  /** Settings closed: what was found there is announced in the bar from now on. */
+  settingsClosed(): void {
+    if (this.#place !== 'settings') return;
+    this.#place = 'bar';
+    // Only a new version is worth the bar; "nothing new" was already seen.
+    if (this.#state !== 'found' && !this.busy) this.#state = 'hidden';
+    this.render();
+  }
+
   render(): void {
     const m = this.#app.messages.updates;
     const found = this.#found;
     const installable = this.#support?.install === true;
-    this.element.hidden = this.#state === 'hidden';
+    this.#renderPanel();
+    this.element.hidden =
+      this.#state === 'hidden' || this.#state === 'checking' || this.#place === 'settings';
     this.#news.hidden = !(this.#state === 'found' && found);
     this.#install.hidden = this.#state !== 'found' && this.#state !== 'installing';
     this.#install.disabled = this.#state === 'installing';
@@ -133,19 +232,64 @@ export class UpdateFlow {
     this.#install.textContent = installable ? m.install : m.download;
     this.#later.textContent = this.#state === 'found' ? m.later : this.#app.messages.dismiss;
     this.#later.hidden = this.#state === 'installing';
-    const version = found?.version ?? '';
-    this.#text.textContent =
-      this.#state === 'found'
-        ? fill(installable ? m.ready : m.readyPortable, { version })
-        : this.#state === 'installing'
-          ? m.installing
-          : this.#state === 'failed'
-            ? m.failed
-            : this.#state === 'look-failed'
-              ? m.lookFailed
-              : this.#state === 'none'
-                ? m.none
-                : '';
+    withVersion(this.#text, this.#message(this.#state), found?.version ?? '');
+  }
+
+  /** What is said in a state; `{version}` stands for the new version. */
+  #message(state: State): string {
+    const m = this.#app.messages.updates;
+    const installable = this.#support?.install === true;
+    const messages: Record<State, string> = {
+      hidden: '',
+      checking: m.checking,
+      found: installable ? m.ready : m.readyPortable,
+      installing: m.installing,
+      failed: m.failed,
+      'look-failed': m.lookFailed,
+      none: m.none,
+    };
+    return messages[state];
+  }
+
+  #renderPanel(): void {
+    const m = this.#app.messages.updates;
+    const state = this.#place === 'settings' ? this.#state : 'hidden';
+    const installable = this.#support?.install === true;
+    this.panel.hidden = state === 'hidden';
+    this.panel.dataset['state'] = state;
+    withVersion(this.#panelText, this.#message(state), this.#found?.version ?? '');
+    this.#panelActions.hidden = state !== 'found';
+    if (this.checkButton) this.checkButton.disabled = this.busy;
+    this.#panelInstall.textContent = installable ? m.install : m.download;
+    // The changes of the new version, in the window's language (D-093); the
+    // button then opens the full page, as "Details".
+    const notes = state === 'found' ? this.#notes() : undefined;
+    this.#panelNotes.hidden = !notes;
+    this.#panelNotes.replaceChildren(
+      ...(notes?.summary
+        ? [h('p', { class: 'update-notes-summary' }, ...drawn(notes.summary))]
+        : []),
+      ...(notes?.items.length
+        ? [h('ul', {}, ...notes.items.map((item) => h('li', {}, ...drawn(item))))]
+        : []),
+    );
+    this.#panelNews.textContent = notes ? m.details : m.whatsNew;
+  }
+
+  /** The notes of the version found, read for the window's language. */
+  #notes(): ReturnType<typeof readReleaseNotes> {
+    return readReleaseNotes(this.#found?.notes, this.#app.host.getLanguage());
+  }
+
+  /** "What's new" in the bar: the notes in About when there are some, else the release page. */
+  #showNews(): void {
+    if (!this.#notes()) {
+      this.#openReleases();
+      return;
+    }
+    this.#place = 'settings';
+    this.#app.showSettings('about');
+    this.render();
   }
 
   #openReleases(): void {

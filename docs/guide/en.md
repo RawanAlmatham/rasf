@@ -30,6 +30,7 @@ Download the file for your system from the [releases page](https://github.com/qu
 | System | File | How |
 |---|---|---|
 | Windows | `Rasf_…_x64-setup.exe` | Run it. It needs no administrator rights and installs for your account only. At the end it asks whether to add Rasf to the "Open with" menu; your default programs stay as they are. |
+| Windows, portable | `Rasf_…_x64_portable.zip` | Unzip it into any folder or onto a USB stick and run `Rasf.exe`. Everything it keeps stays in that folder; nothing is left on the computer. |
 | macOS | `Rasf_…_aarch64.dmg` (Apple silicon), `Rasf_…_x64.dmg` (Intel) | Open it and drag Rasf into Applications. |
 | Linux | `.deb` (Ubuntu, Debian), `.rpm` (Fedora), `.AppImage` (any distribution) | Install the package with your system's tool, or make the AppImage executable and run it. |
 
@@ -54,6 +55,7 @@ Every release has a file named `SHA256SUMS.txt` with the fingerprint of each fil
 - **Windows:** from **Settings > Apps**. Your settings stay unless you tick "Delete the application data".
 - **macOS:** delete Rasf from Applications.
 - **Linux:** remove the package with your system's tool.
+- **Portable:** delete the folder.
 
 ## The first start
 
@@ -141,9 +143,9 @@ In Markdown files the **preview** shows beside the source, and the two scroll to
 
 ## Settings and updates
 
-Open **Settings** from the strip. It has the themes (five, light and dark), the Arabic and Latin fonts and their sizes, a colour for each kind of text, and the direction and editing settings, with a **live example** that follows every change.
+Open **Settings** from the strip. It has the themes (five, light and dark), the Arabic and Latin fonts and their sizes (or any font installed on your device, from a list under the cards), a colour for each kind of text, and the direction and editing settings, with a **live example** that follows every change.
 
-**Updates:** if you allow Rasf to look for new versions, it looks at most once every three days and sends nothing about you or your files. When there is a new version, a bar appears over the file: **What's new**, **Update and restart**, **Later**. Nothing is installed without your word, and if an update fails your version stays as it is. You can look at any time from **Settings > About Rasf**.
+**Updates:** if you allow Rasf to look for new versions, it looks at most once every three days and sends nothing about you or your files. When there is a new version, a bar appears over the file: **What's new** (the changes of that version, shown in **Settings > About Rasf**), **Update and restart**, **Later**. Nothing is installed without your word, and if an update fails your version stays as it is. A portable copy is never updated in place: Rasf tells you about the new version and opens the download page. You can look at any time from **Settings > About Rasf**, and update from there.
 
 ## Useful shortcuts
 

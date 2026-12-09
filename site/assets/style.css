@@ -927,9 +927,12 @@ html[data-os='linux'] .os[data-os='linux']::before {
   color: var(--dim);
   font-size: 14.5px;
 }
-.release {
+.release,
+.dlnote.signing {
   margin-top: 2px;
 }
+.dlnote a,
+.foot a,
 .release a {
   color: var(--muted);
   border-bottom: 1px solid rgba(255, 255, 255, 0.22);
@@ -1016,6 +1019,11 @@ html[lang='en'] .trio h3 {
   align-items: start;
   width: min(var(--wide), 100% - 2 * var(--gutter));
   margin: 64px auto 0;
+}
+/* A page with no list of contents: the sheet alone, at a width easy to read. */
+.reader.single {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(900px, 100% - 2 * var(--gutter));
 }
 .contents {
   position: sticky;

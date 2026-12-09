@@ -145,7 +145,7 @@ export const STRINGS = {
       windows: {
         note: 'ويندوز 10 و11 · لا يحتاج صلاحيات المدير',
         main: 'تحميل المثبّت',
-        more: [],
+        more: [['النسخة المحمولة (zip)', 'portable']],
       },
       mac: {
         note: 'معالجات Apple وIntel',
@@ -186,6 +186,11 @@ export const STRINGS = {
       },
     },
     footer: 'رخصة MIT',
+    signing: {
+      title: 'سياسة توقيع الشيفرة',
+      download:
+        'توقيع الشيفرة لملفات ويندوز مجاني من SignPath.io، والشهادة من SignPath Foundation.',
+    },
     guide: {
       title: 'دليل رصف',
       contents: 'المحتويات',
@@ -315,7 +320,7 @@ export const STRINGS = {
       windows: {
         note: 'Windows 10 and 11 · no administrator rights',
         main: 'Download the installer',
-        more: [],
+        more: [['Portable version (zip)', 'portable']],
       },
       mac: {
         note: 'Apple silicon and Intel',
@@ -356,6 +361,11 @@ export const STRINGS = {
       },
     },
     footer: 'MIT licence',
+    signing: {
+      title: 'Code signing policy',
+      download:
+        'Free code signing of the Windows files provided by SignPath.io, certificate by SignPath Foundation.',
+    },
     guide: {
       title: 'Rasf user guide',
       contents: 'Contents',
