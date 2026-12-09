@@ -1764,6 +1764,57 @@ kbd {
   white-space: nowrap;
 }
 
+/* Any font of the device, by name, under the fonts that come with Rasf (D-092). */
+.own-font {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 4px;
+}
+
+.own-font label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.own-font-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.own-font-input {
+  flex: 0 1 220px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.own-font-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.own-font-sample {
+  overflow: hidden;
+  font-size: 1.05rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.own-font-status {
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.own-font-status.missing {
+  color: var(--muted);
+}
+
 .font-card:hover,
 .sample-card:hover {
   border-color: var(--faint);

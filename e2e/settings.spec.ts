@@ -395,13 +395,37 @@ test.describe('the settings page', () => {
     expect(previewFont[0]).toContain('JetBrains Mono');
     expect(previewFont[1]).toBe('14px');
 
-    // A font is a card written in its own face; there is no field for another font.
+    // A font is a card written in its own face.
     const face = await radio(page, 'latinFont', 'JetBrains Mono')
       .locator('b')
       .evaluate((sample) => getComputedStyle(sample).fontFamily);
     expect(face).toContain('JetBrains Mono');
-    await expect(page.locator('#set-latinFont-other')).toHaveCount(0);
-    await expect(page.locator('#set-arabicFont-other')).toHaveCount(0);
+  });
+
+  test('a font on this device can be named under the cards (D-092)', async ({ page }) => {
+    await openSettings(page, 'text');
+    const own = page.locator('#set-latinFont-own');
+    await expect(own).toHaveValue('');
+    await own.fill('Courier New');
+    await own.press('Enter');
+    expect(await setting(page, 'latinFont')).toBe('Courier New');
+    expect((await fonts(page)).latin.family).toBe('Courier New');
+    // No card is chosen, and the field says whether the device has the font.
+    await expect(page.locator('#set-latinFont [aria-checked="true"]')).toHaveCount(0);
+    await expect(page.locator('#set-latinFont-own-status')).toHaveText('Installed on this device');
+
+    const arabic = page.locator('#set-arabicFont-own');
+    await arabic.fill('No Such Font Here');
+    await arabic.press('Enter');
+    expect(await setting(page, 'arabicFont')).toBe('No Such Font Here');
+    await expect(page.locator('#set-arabicFont-own-status')).toHaveText(
+      'Not on this device: a fallback font is used',
+    );
+
+    // A card again: the field empties.
+    await radio(page, 'latinFont', 'JetBrains Mono').click();
+    await expect(own).toHaveValue('');
+    expect(await setting(page, 'latinFont')).toBe('JetBrains Mono');
   });
 
   test('a size stops at its limits', async ({ page }) => {

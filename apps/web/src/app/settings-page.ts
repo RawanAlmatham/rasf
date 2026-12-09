@@ -21,7 +21,14 @@ import {
   type ThemeFamily,
   type TokenRole,
 } from '@rasf/editor';
-import { ARABIC_FONTS, LATIN_FONTS, sampleFamily, type BundledFont } from '../fonts.ts';
+import {
+  ARABIC_FONTS,
+  LATIN_FONTS,
+  installedFont,
+  listLocalFonts,
+  sampleFamily,
+  type BundledFont,
+} from '../fonts.ts';
 import { APP_VERSION } from '../version.ts';
 import type { App } from './app.ts';
 import { h } from './dom.ts';
@@ -628,6 +635,77 @@ export function settingsPage(app: App): SettingsView {
       family: font.family,
       hint: sample,
     }));
+
+  /**
+   * Any font installed on the device, by its name (D-092): typed, or picked
+   * from the fonts the system lists where it lets the page see them. The name
+   * is shown in its own face, with whether the device has it.
+   */
+  const ownFont = (
+    key: 'arabicFont' | 'latinFont',
+    bundled: readonly BundledFont[],
+    sample: string,
+    ltr: boolean,
+  ): HTMLElement => {
+    const listId = `set-${key}-own-list`;
+    const input = h('input', {
+      type: 'text',
+      class: 'own-font-input',
+      id: `set-${key}-own`,
+      list: listId,
+      spellcheck: 'false',
+      autocomplete: 'off',
+      dir: 'auto',
+      placeholder: m.ownFontPlaceholder,
+      'aria-label': `${key === 'arabicFont' ? m.arabicFont : m.latinFont}: ${m.ownFont}`,
+    });
+    const list = h('datalist', { id: listId });
+    const status = h('small', { class: 'own-font-status', id: `set-${key}-own-status` });
+    const example = h('span', { class: 'own-font-sample', dir: ltr ? 'ltr' : 'rtl' }, sample);
+    const isBundled = (family: string): boolean => bundled.some((font) => font.family === family);
+    const show = (family: string): void => {
+      const name = family.trim();
+      example.style.fontFamily = name ? `"${name.replace(/["\\]/g, '')}", var(--f-ui)` : '';
+      example.hidden = name === '';
+      status.hidden = name === '';
+      const found = name !== '' && installedFont(name, sample);
+      status.textContent = found ? m.ownFontFound : m.ownFontMissing;
+      status.classList.toggle('missing', !found);
+    };
+    const choose = (): void => {
+      const name = input.value.trim();
+      if (name && name !== now()[key]) store.set({ [key]: name });
+      show(name);
+    };
+    input.addEventListener('change', choose);
+    input.addEventListener('input', () => show(input.value));
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') choose();
+    });
+    // The fonts of the device, once, when the field is first used and the system allows it.
+    input.addEventListener(
+      'focus',
+      () => void listLocalFonts().then((families) => {
+        list.replaceChildren(...families.map((family) => h('option', { value: family })));
+      }),
+      { once: true },
+    );
+    updaters.push(() => {
+      const current = now()[key];
+      const own = !isBundled(current);
+      if (document.activeElement !== input) input.value = own ? current : '';
+      show(own ? current : input.value);
+    });
+    return h(
+      'div',
+      { class: 'own-font' },
+      h('label', { for: input.id }, m.ownFont),
+      h('div', { class: 'own-font-field', dir: ltr ? 'ltr' : undefined }, input, example),
+      list,
+      status,
+    );
+  };
+
   const text = h(
     'div',
     { class: 'settings-section', 'data-section': 'text' },
@@ -641,6 +719,7 @@ export function settingsPage(app: App): SettingsView {
         (family) => store.set({ arabicFont: family }),
         { look: 'fonts' },
       ),
+      ownFont('arabicFont', ARABIC_FONTS, 'أبجد هوّز حطّي', false),
       row(h('span', {}, m.fontSize), stepper('arabicSize', `${m.arabicFont}: ${m.fontSize}`, 0)),
     ),
     group(
@@ -653,6 +732,7 @@ export function settingsPage(app: App): SettingsView {
         (family) => store.set({ latinFont: family }),
         { look: 'fonts', ltr: true },
       ),
+      ownFont('latinFont', LATIN_FONTS, 'Abc 123 {}', true),
       row(h('span', {}, m.fontSize), stepper('latinSize', `${m.latinFont}: ${m.fontSize}`, 0)),
     ),
     group(

@@ -95,6 +95,44 @@ export const bundledFonts: EditorFonts = editorFonts({
 /** The name under which a bundled font can be used to show its own name in Settings. */
 export const sampleFamily = (family: string): string => `Rasf sample ${family}`;
 
+/**
+ * Whether the device has a font of this name (D-092). A page cannot ask the
+ * system; it can see that `text` is drawn wider or narrower in that font
+ * than in each of two generic fonts it would otherwise fall back to.
+ */
+export function installedFont(family: string, text: string): boolean {
+  const context = document.createElement('canvas').getContext('2d');
+  if (!context) return true;
+  const name = family.replace(/["\\]/g, '');
+  const width = (font: string): number => {
+    context.font = `40px ${font}`;
+    return context.measureText(text).width;
+  };
+  return ['monospace', 'serif'].some(
+    (generic) => width(`"${name}", ${generic}`) !== width(generic),
+  );
+}
+
+interface LocalFont {
+  readonly family: string;
+}
+
+/**
+ * The names of the fonts installed on the device, where the system lets the
+ * page see them (Chromium asks the user once); otherwise none, and the name
+ * is typed.
+ */
+export async function listLocalFonts(): Promise<string[]> {
+  const query = (window as { queryLocalFonts?: () => Promise<LocalFont[]> }).queryLocalFonts;
+  if (!query) return [];
+  try {
+    const fonts = await query();
+    return [...new Set(fonts.map((font) => font.family))].sort((a, b) => a.localeCompare(b));
+  } catch {
+    return [];
+  }
+}
+
 const ARABIC_RANGES = 'U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF';
 
 const face = (family: string, src: string, weight: number, extra = ''): string =>

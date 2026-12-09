@@ -329,6 +329,10 @@ Rules (docs/design.md, decision D-038): plain and short; the same thing has the 
 | `previewLooks.plain` | One colour | لون واحد |
 | `arabicFont` | Arabic font | الخط العربي |
 | `latinFont` | Latin font | الخط اللاتيني |
+| `ownFont` | A font on this device | خط من جهازي |
+| `ownFontPlaceholder` | The font's name | اسم الخط |
+| `ownFontFound` | Installed on this device | موجود على جهازك |
+| `ownFontMissing` | Not on this device: a fallback font is used | غير موجود على هذا الجهاز: يُستعمل خط بديل |
 | `fontSize` | Size | الحجم |
 | `lineHeight` | Line height | ارتفاع السطر |
 | `wrapLines` | Wrap long lines | التفاف الأسطر الطويلة |

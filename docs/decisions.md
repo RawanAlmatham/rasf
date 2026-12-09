@@ -95,6 +95,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-089 | The preview follows typing at once when it can; the caret's bar is faint | Agreed |
 | D-090 | A look for a new version from About is followed under its button | Agreed |
 | D-091 | The portable zip is published again | Agreed |
+| D-092 | A font on this device can be named in Settings | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -1214,7 +1215,7 @@ Replaces D-046 ("Settings is a sheet beside the file") and its Colours part; wha
 - **Corners are rounded a little,** never into pills ("not very soft, only a little"): choices are joined buttons in one frame, 5 to 7 px. Rows are even: what a setting is, and at most one short line about it, on the leading side; its control on the other.
 - **Direction is said plainly, each setting with an example of what it does:** the side of the lines in new files, with three lines drawn where each would start; the line that begins with an English word, as two cards that each show that one line; the invisible characters, with a line that shows them by name, as a sign, or not at all.
 - **Short texts.** The long explanations of the typing language and of the side rule are gone from Settings; what a new user needs is in Help.
-- **A font is a card written in its own face.** The field for "another font on this computer" is removed.
+- **A font is a card written in its own face.** The field for "another font on this computer" is removed. (A field under the cards came back with D-092.)
 - **The two switches of typing read as in the strip:** `EN`, Auto, `ع`; and `123`, Auto, `١٢٣`. Auto is the default of both (for the digits: as the keyboard gives them, named Auto here too).
 - **"Restore the original settings" keeps the language of the window:** the one who presses it reads it in that language, and chose it.
 - **A narrow window:** the example gives way first (below 940 px); below 680 px the window fills the app and its sections become a row on top.
@@ -1444,6 +1445,19 @@ Changes D-084 back: every release carries `Rasf_<v>_x64_portable.zip` beside the
 - A portable copy is still not updated in place (D-077): it is told about a new version and sent to the download page.
 
 **Why:** users asked for a copy that runs from a folder or a USB stick without installing, and the portable mode was already in the app; only the published file was missing.
+
+## D-092 A font on this device can be named in Settings
+
+Changes one point of D-073, which had removed the field for another font. The settings file always took any font of the system by name (D-036); Settings showed only the fonts that come with Rasf, so a user could not find their own.
+
+- **Under the cards of the Arabic font and of the Latin font,** a field "A font on this device": the user types the font's name and presses Enter or leaves the field. Where the system lets the page list its fonts (Chromium asks the user once), the names are offered as one types; elsewhere the name is typed.
+- **The name is shown in its own face** beside the field, with a line that says whether the device has it ("Installed on this device", or "Not on this device: a fallback font is used"). A page cannot ask the system, so this is seen by measuring a sample in that font against two generic fonts.
+- **With a font of the device chosen, no card is chosen;** choosing a card again empties the field.
+- **The text of files only.** The interface keeps its own fonts. A font without Arabic letters still shows Arabic, from the fallback fonts (D-026). The file never changes (D-008).
+
+**Why:** users asked for their own fonts, and the editor already drew any installed font; only the way to choose it was missing.
+
+**Tested on Windows and Chromium only (D-028):** `e2e/settings.spec.ts`.
 
 ## Milestones
 
