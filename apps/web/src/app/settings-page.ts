@@ -685,9 +685,10 @@ export function settingsPage(app: App): SettingsView {
     // The fonts of the device, once, when the field is first used and the system allows it.
     input.addEventListener(
       'focus',
-      () => void listLocalFonts().then((families) => {
-        list.replaceChildren(...families.map((family) => h('option', { value: family })));
-      }),
+      () =>
+        void listLocalFonts().then((families) => {
+          list.replaceChildren(...families.map((family) => h('option', { value: family })));
+        }),
       { once: true },
     );
     updaters.push(() => {

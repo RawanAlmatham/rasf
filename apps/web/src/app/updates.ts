@@ -58,7 +58,11 @@ function withVersion(element: HTMLElement, template: string, version: string): v
     element.textContent = template;
     return;
   }
-  element.replaceChildren(before, h('bdi', { dir: 'ltr', class: 'update-version' }, version), after);
+  element.replaceChildren(
+    before,
+    h('bdi', { dir: 'ltr', class: 'update-version' }, version),
+    after,
+  );
 }
 
 export class UpdateFlow {
