@@ -14,6 +14,12 @@
 //! Bytes travel unchanged in both directions: turning them into text and back
 //! is the job of @rasf/core in the page (decision D-008).
 //!
+//! Every command that reads or writes the disk is `async` or
+//! `command(async)`. A plain command runs on the main thread, which also runs
+//! the window: on Windows, while it waits for the disk, keys pile up and reach
+//! the page all at once seconds later. The page asks to keep the session at
+//! every pause in typing, so a slow disk was felt as typed text not appearing.
+//!
 //! Environment variables, for measurements and CI screenshots:
 //!   RASF_START_QUERY       address parameters for the page, e.g. "fixture=json/content.json"
 //!   RASF_READY_FILE        when the page is ready, write {"readyMs": ...} to this path
@@ -247,14 +253,14 @@ fn take_opened_files(opened: State<'_, Opened>) -> Vec<HostFileDto> {
 
 // --- Recent files ---------------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 fn recent_files(place: State<'_, Place>) -> Vec<storage::RecentEntry> {
     storage::recent_entries(&place)
 }
 
 /// Opens one of the recent files, by its place in the list and its name (so
 /// a list that changed in between cannot open another file).
-#[tauri::command]
+#[tauri::command(async)]
 fn open_recent(app: AppHandle, index: usize, name: String) -> Result<HostFileDto, FileError> {
     let place = app.state::<Place>();
     let path = storage::load_recent(&place)
@@ -273,7 +279,7 @@ fn open_recent(app: AppHandle, index: usize, name: String) -> Result<HostFileDto
     Ok(choose(&app, path))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn clear_recent(place: State<'_, Place>) -> Result<(), FileError> {
     Ok(storage::clear_recent(&place)?)
 }
@@ -304,7 +310,7 @@ struct RestoredSession {
 /// Remembers which files are open, in the order of their tabs, and which is
 /// in front. The page names them by their numbers; the paths are looked up
 /// here (decision D-020). A number that is not known is left out.
-#[tauri::command]
+#[tauri::command(async)]
 fn save_session(
     files: State<'_, FilesState>,
     place: State<'_, Place>,
@@ -332,7 +338,7 @@ fn save_session(
 
 /// The files of the last session that are still there, each with its number
 /// for this run and the text the page kept for it.
-#[tauri::command]
+#[tauri::command(async)]
 fn load_session(files: State<'_, FilesState>, place: State<'_, Place>) -> RestoredSession {
     let (kept, active) = storage::session_files(&place);
     let mut known = files.lock().unwrap();
@@ -350,12 +356,12 @@ fn load_session(files: State<'_, FilesState>, place: State<'_, Place>) -> Restor
 
 // --- Settings ---------------------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 fn load_settings(place: State<'_, Place>) -> Option<String> {
     storage::load_settings(&place)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn save_settings(place: State<'_, Place>, text: String) -> Result<(), FileError> {
     Ok(storage::save_settings(&place, &text)?)
 }
@@ -428,7 +434,7 @@ struct RecoveryItem {
     file: Option<HostFileDto>,
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn list_recovery(app: AppHandle) -> Vec<RecoveryItem> {
     let place = app.state::<Place>();
     storage::list_recovery(&place)
@@ -461,7 +467,7 @@ fn keyboard_language() -> Option<&'static str> {
 
 /// Opens a link of the preview in the system's browser or mail program. Only
 /// a web or an e-mail address is handed on (outside.rs).
-#[tauri::command]
+#[tauri::command(async)]
 fn open_link(address: String) -> Result<(), FileError> {
     outside::open_link(&address).map_err(FileError::from)
 }

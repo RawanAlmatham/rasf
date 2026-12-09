@@ -56,8 +56,24 @@ type KeyboardLanguage = 'ar' | 'en';
 /** Where the page's settings text was kept before the settings file existed. */
 const OLD_SETTINGS_KEY = 'rasf.settings';
 
+/**
+ * Runs writes of one file one after another. The Rust side writes away from
+ * the window's thread, where two writes could otherwise finish in the wrong
+ * order and leave the older text in the file.
+ */
+function inTurn(): (write: () => Promise<unknown>) => Promise<void> {
+  let last: Promise<unknown> = Promise.resolve();
+  return (write) => {
+    const next = last.then(write, write);
+    last = next.catch(() => undefined);
+    return next.then(() => undefined);
+  };
+}
+
 export class DesktopHost implements Host {
   readonly #files = new Map<string, HostFile>();
+  readonly #settingsInTurn = inTurn();
+  readonly #sessionInTurn = inTurn();
   readonly #watched = new Map<string, number>();
   readonly #outside = new Listeners<OutsideChange>();
   readonly #themeListeners = new Listeners<Theme>();
@@ -226,7 +242,7 @@ export class DesktopHost implements Host {
       return window.localStorage.getItem(OLD_SETTINGS_KEY) ?? undefined;
     },
     save: async (text: string): Promise<void> => {
-      await invoke('save_settings', { text });
+      await this.#settingsInTurn(() => invoke('save_settings', { text }));
     },
   };
 
@@ -284,7 +300,7 @@ export class DesktopHost implements Host {
       active: number | undefined,
     ): Promise<void> => {
       const entries = files.map((entry) => ({ id: entry.file.id, state: entry.state }));
-      await invoke('save_session', { entries, active: active ?? null });
+      await this.#sessionInTurn(() => invoke('save_session', { entries, active: active ?? null }));
     },
     load: async (): Promise<{ files: { file: HostFile; state: string }[]; active?: number }> => {
       const last = await invoke<{
