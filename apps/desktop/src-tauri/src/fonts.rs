@@ -39,9 +39,7 @@ fn read_system_fonts() -> Vec<SystemFont> {
         }
         let arabic = families.entry(family.clone()).or_insert(false);
         if !*arabic {
-            *arabic = db
-                .with_face_data(face.id, draws_arabic)
-                .unwrap_or(false);
+            *arabic = db.with_face_data(face.id, draws_arabic).unwrap_or(false);
         }
     }
     families
