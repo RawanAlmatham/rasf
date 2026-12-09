@@ -408,6 +408,7 @@ Rules (docs/design.md, decision D-038): plain and short; the same thing has the 
 | `updates.lookFailed` | Could not look for a new version. Check the connection and try again. | تعذّر البحث عن إصدار جديد. تحقّق من الاتصال وحاول مرة أخرى. |
 | `updates.none` | You have the newest version. | لديك أحدث إصدار. |
 | `updates.checkNow` | Look for a new version | ابحث عن إصدار جديد |
+| `updates.checking` | Looking for a new version… | جارٍ البحث عن إصدار جديد… |
 | `smaller` | Smaller | أصغر |
 | `larger` | Larger | أكبر |
 | `shortcutsTitle` | Keyboard shortcuts | اختصارات لوحة المفاتيح |

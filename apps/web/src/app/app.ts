@@ -1135,6 +1135,7 @@ export class App {
     this.settingsOpen = open;
     this.#renderSheet();
     this.#renderTools();
+    if (!open) this.updates.settingsClosed();
     if (open) this.#sheetView?.element.focus();
     else this.focusBody();
   }

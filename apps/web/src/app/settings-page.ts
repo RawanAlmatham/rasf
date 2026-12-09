@@ -959,6 +959,7 @@ export function settingsPage(app: App): SettingsView {
     },
     m.updates.checkNow,
   );
+  app.updates.checkButton = checkNow;
 
   const about = h(
     'div',
@@ -978,6 +979,8 @@ export function settingsPage(app: App): SettingsView {
       m.about.licence,
     ),
     checkNow,
+    // What the look finds is shown here, so the update is done without leaving Settings.
+    app.updates.panel,
   );
   void app.updates.supported().then((ok) => {
     checkNow.hidden = !ok;

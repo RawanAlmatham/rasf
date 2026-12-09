@@ -80,7 +80,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-074 | Help and About Rasf in the settings window and the menu; the language of the window is asked for at the first start | Agreed |
 | D-075 | The app's identifier stays io.github.qunaieer.rasf | Agreed |
 | D-076 | Version numbers in one place, test versions 1.0.0-beta.N, and a release made from a tag as a draft that is published by hand | Agreed; the portable zip dropped by D-084 |
-| D-077 | New versions: asked once at the first start, looked for at most every three days, offered in a bar over the file; portable copies are only told | Agreed |
+| D-077 | New versions: asked once at the first start, looked for at most every three days, offered in a bar over the file; portable copies are only told | Agreed; a look from About is followed under its button (D-090) |
 | D-078 | The first releases are not code-signed; free signing (SignPath Foundation) is applied for after the repository is public | Agreed |
 | D-079 | While the repository is private, no GitHub Actions run by itself: tests run locally | Agreed; ended by D-083 |
 | D-080 | The slogan is «رصفٌ يليق بالعربية» (it was «لترصف السطور رصفاً») | Agreed |
@@ -93,6 +93,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-087 | On macOS too the strip is the title bar | Agreed |
 | D-088 | On Linux the interface's Arabic is IBM Plex Sans Arabic | Agreed |
 | D-089 | The preview follows typing at once when it can; the caret's bar is faint | Agreed |
+| D-090 | A look for a new version from About is followed under its button | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -1421,6 +1422,17 @@ Changes two details of D-044.
 - **The bar beside the block the caret is in** stands 22 pixels from its block (it was 12, which put it against the text and the list markers) and is drawn at 30 % of the accent colour (it was 75 %). It only says where the caret is; it is not part of the page.
 
 **Why:** in a small file the delay was the only thing between typing and seeing the result, and drawing again costs a few milliseconds there. The bar was strong enough to read as part of the content.
+
+## D-090 A look for a new version from About is followed under its button
+
+Changes D-077 for a look the user asks for.
+
+- **"Look for a new version" in Settings > About** has room around it and the accent colour. Pressed, it waits while the look is under way.
+- **What happens is shown right under it,** in a small panel: that Rasf is looking (a dotted ring, not a spinner: the design has no animation longer than a blink), "You have the newest version" with a tick, that the look failed, or the new version with "Update and restart" and "What's new" in place. A portable copy gets "Download page" there instead.
+- **The bar over the file stays away** while this is shown. When Settings closes, a new version that was found is announced in the bar as before; "nothing new" and a failed look are not.
+- **A version number is drawn left to right** inside an Arabic sentence, in the panel and in the bar ("1.0.0-beta.4", never "beta.4-1.0.0").
+
+**Why:** what the look found used to appear in the bar behind the Settings window, so the user had to close Settings and find it to update.
 
 ## Milestones
 

@@ -159,7 +159,48 @@ test.describe('New versions', () => {
       (window.rasf.app as unknown as { showSettings(section: string): void }).showSettings('about'),
     );
     await page.locator('#set-check-updates').click();
-    await expect(page.locator('#update-text')).toHaveText('You have the newest version.');
+    // Said under the button, not in the bar behind Settings.
+    await expect(page.locator('#set-update-text')).toHaveText('You have the newest version.');
+    await expect(page.locator('#update')).toBeHidden();
+    await expect(page.locator('#set-update-install')).toBeHidden();
+    // Closing Settings does not bring "nothing new" to the bar.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#update')).toBeHidden();
+  });
+
+  test('About shows a new version under its button and updates from there', async ({ page }) => {
+    await start(page, { version: '1.0.1' });
+    await page.locator('#first-run .first-run-choice[data-language="en"]').click();
+    await page.locator('#first-run-updates-no').click();
+    await page.evaluate(() =>
+      (window.rasf.app as unknown as { showSettings(section: string): void }).showSettings('about'),
+    );
+    await page.locator('#set-check-updates').click();
+    await expect(page.locator('#set-update-text')).toHaveText(
+      'A new version of Rasf is ready: 1.0.1',
+    );
+    await expect(page.locator('#set-update button:visible')).toHaveText([
+      'Update and restart',
+      "What's new",
+    ]);
+    await expect(page.locator('#update')).toBeHidden();
+    await page.locator('#set-update-install').click();
+    expect(await page.evaluate(() => window.fake.updateCalls())).toEqual(['check', 'install']);
+  });
+
+  test('a new version found in About is announced in the bar once Settings closes', async ({
+    page,
+  }) => {
+    await start(page, { version: '1.0.1' });
+    await page.locator('#first-run .first-run-choice[data-language="en"]').click();
+    await page.locator('#first-run-updates-no').click();
+    await page.evaluate(() =>
+      (window.rasf.app as unknown as { showSettings(section: string): void }).showSettings('about'),
+    );
+    await page.locator('#set-check-updates').click();
+    await expect(page.locator('#set-update-install')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#update-text')).toHaveText('A new version of Rasf is ready: 1.0.1');
   });
 
   test('Help opens the whole user guide in the language of the window', async ({ page }) => {

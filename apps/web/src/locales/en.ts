@@ -510,6 +510,7 @@ export const en = {
     lookFailed: 'Could not look for a new version. Check the connection and try again.',
     none: 'You have the newest version.',
     checkNow: 'Look for a new version',
+    checking: 'Looking for a new version…',
   },
   smaller: 'Smaller',
   larger: 'Larger',
