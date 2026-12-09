@@ -40,7 +40,7 @@ Text files such as JSON, XML, YAML and Markdown are written left to right, but t
 
 ## Status
 
-Version 1 is in testing (`1.0.0-beta`). The installers are not code-signed yet: the [user guide](docs/guide/en.md#if-a-warning-appears) explains the warning and how to check a download.
+Version 1 is in testing (`1.0.0-beta`). The installers are not code-signed yet: the [user guide](docs/guide/en.md#if-a-warning-appears) explains the warning and how to check a download. The project has applied for free code signing from the SignPath Foundation: see the [code signing policy](docs/code-signing/en.md).
 
 ## Build from source
 

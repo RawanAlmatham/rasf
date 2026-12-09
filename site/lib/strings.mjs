@@ -186,6 +186,11 @@ export const STRINGS = {
       },
     },
     footer: 'رخصة MIT',
+    signing: {
+      title: 'سياسة توقيع الشيفرة',
+      download:
+        'توقيع الشيفرة لملفات ويندوز مجاني من SignPath.io، والشهادة من SignPath Foundation.',
+    },
     guide: {
       title: 'دليل رصف',
       contents: 'المحتويات',
@@ -356,6 +361,11 @@ export const STRINGS = {
       },
     },
     footer: 'MIT licence',
+    signing: {
+      title: 'Code signing policy',
+      download:
+        'Free code signing of the Windows files provided by SignPath.io, certificate by SignPath Foundation.',
+    },
     guide: {
       title: 'Rasf user guide',
       contents: 'Contents',

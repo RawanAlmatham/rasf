@@ -12,7 +12,14 @@ const page = (path: string): string => {
   if (html === undefined) throw new Error(`no page ${path}`);
   return html;
 };
-const PAGES = ['index.html', 'en/index.html', 'guide/index.html', 'en/guide/index.html'];
+const PAGES = [
+  'index.html',
+  'en/index.html',
+  'guide/index.html',
+  'en/guide/index.html',
+  'code-signing/index.html',
+  'en/code-signing/index.html',
+];
 const attributes = (html: string, name: string): string[] =>
   [...html.matchAll(new RegExp(` ${name}="([^"]*)"`, 'g'))].map((m) => m[1] ?? '');
 const ids = (html: string): Set<string> => new Set(attributes(html, 'id'));
@@ -72,6 +79,26 @@ describe('the pages of the site', () => {
           expect(ids(page(to)).has(anchor), `${path}: ${target}`).toBe(true);
       }
     }
+  });
+
+  it('has the code signing policy in both languages, linked from every page', () => {
+    for (const [path, lang] of [
+      ['code-signing/index.html', 'ar'],
+      ['en/code-signing/index.html', 'en'],
+    ] as const) {
+      expect(page(path)).toContain(
+        `<h1 id="${lang === 'ar' ? 'سياسة-توقيع-الشيفرة' : 'code-signing-policy'}">`,
+      );
+      expect(page(path)).toContain('SignPath Foundation');
+    }
+    for (const path of PAGES) {
+      const foot = /<footer[^>]*>([\s\S]*?)<\/footer>/.exec(page(path))?.[1] ?? '';
+      const to = posix.join(posix.dirname(path), attributes(foot, 'href')[0] ?? '');
+      expect(to, path).toBe(path.startsWith('en/') ? 'en/code-signing/' : 'code-signing/');
+    }
+    // SignPath asks the download part to say that the project uses it.
+    for (const path of ['index.html', 'en/index.html'])
+      expect(page(path)).toMatch(/<p class="dlnote signing">[^<]*SignPath Foundation/);
   });
 
   it('every file the site copies exists', () => {

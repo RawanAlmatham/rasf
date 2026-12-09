@@ -1,4 +1,5 @@
-// Builds the site of Rasf into site/dist: the landing page and the user guide, in Arabic and English.
+// Builds the site of Rasf into site/dist: the landing page, the user guide and the code signing
+// policy, in Arabic and English.
 //
 //   node site/build.mjs            build
 //   node site/build.mjs --serve    build, then serve it at http://localhost:4321 (rebuilt when a page is asked for)
@@ -22,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { guide, landing, PATHS, PICTURES } from './lib/pages.mjs';
+import { guide, landing, PATHS, PICTURES, policy } from './lib/pages.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
@@ -78,6 +79,15 @@ export function files() {
         readFileSync(join(repo, `docs/guide/${lang}.md`), 'utf8'),
       ),
     ]);
+    const signingPath = PATHS[lang].signing;
+    out.push([
+      `${signingPath}index.html`,
+      policy(
+        lang,
+        depth(`${signingPath}x`),
+        readFileSync(join(repo, `docs/code-signing/${lang}.md`), 'utf8'),
+      ),
+    ]);
   }
   out.push([
     'assets/style.css',
@@ -105,7 +115,7 @@ export function files() {
   return out;
 }
 
-/** robots.txt, and with the site's address a sitemap of the four pages. */
+/** robots.txt, and with the site's address a sitemap of the pages. */
 function searchFiles(address) {
   const base = address ? address.replace(/\/*$/, '/') : '';
   const lines = (rows) => rows.map((row) => `${row}\n`).join('');
@@ -119,7 +129,7 @@ function searchFiles(address) {
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     ...Object.values(PATHS)
-      .flatMap((paths) => [paths.home, paths.guide])
+      .flatMap((paths) => [paths.home, paths.guide, paths.signing])
       .map((path) => `  <url><loc>${base}${path}</loc></url>`),
     '</urlset>',
   ]);

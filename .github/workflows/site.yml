@@ -10,7 +10,7 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/guide/**', '.github/workflows/site.yml']
+    paths: ['site/**', 'docs/guide/**', 'docs/code-signing/**', '.github/workflows/site.yml']
   workflow_dispatch:
 
 permissions:
