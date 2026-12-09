@@ -145,7 +145,7 @@ export const STRINGS = {
       windows: {
         note: 'ويندوز 10 و11 · لا يحتاج صلاحيات المدير',
         main: 'تحميل المثبّت',
-        more: [],
+        more: [['النسخة المحمولة (zip)', 'portable']],
       },
       mac: {
         note: 'معالجات Apple وIntel',
@@ -315,7 +315,7 @@ export const STRINGS = {
       windows: {
         note: 'Windows 10 and 11 · no administrator rights',
         main: 'Download the installer',
-        more: [],
+        more: [['Portable version (zip)', 'portable']],
       },
       mac: {
         note: 'Apple silicon and Intel',

@@ -87,13 +87,14 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-081 | The site: one night page in the colours of the identity | Agreed |
 | D-082 | WebKit and Firefox: one place has one answer, and what is accepted | Agreed |
 | D-083 | Going public: the source is public from version 1.0.0-beta.1 | Agreed |
-| D-084 | Version 1 publishes no portable zip | Agreed |
+| D-084 | Version 1 publishes no portable zip | Superseded by D-091 |
 | D-085 | The features of the landing page: one tile each, the comparison first | Agreed |
 | D-086 | The site counts visits without cookies, and is published on every change | Agreed |
 | D-087 | On macOS too the strip is the title bar | Agreed |
 | D-088 | On Linux the interface's Arabic is IBM Plex Sans Arabic | Agreed |
 | D-089 | The preview follows typing at once when it can; the caret's bar is faint | Agreed |
 | D-090 | A look for a new version from About is followed under its button | Agreed |
+| D-091 | The portable zip is published again | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -1365,6 +1366,8 @@ Changes D-079: the repository is public, so GitHub Actions run again.
 
 ## D-084 Version 1 publishes no portable zip
 
+**Superseded by D-091:** the portable zip is published again.
+
 Changes D-076: a release no longer carries `Rasf_<v>_x64_portable.zip`. The site, the guide and `releasing.md` offer the Windows installer only.
 
 - **The portable mode itself stays in the app** (D-024, D-039): a `rasf-settings.json` beside the program still keeps everything in that folder. Only the published zip is dropped.
@@ -1433,6 +1436,14 @@ Changes D-077 for a look the user asks for.
 - **A version number is drawn left to right** inside an Arabic sentence, in the panel and in the bar ("1.0.0-beta.4", never "beta.4-1.0.0").
 
 **Why:** what the look found used to appear in the bar behind the Settings window, so the user had to close Settings and find it to update.
+
+## D-091 The portable zip is published again
+
+Changes D-084 back: every release carries `Rasf_<v>_x64_portable.zip` beside the Windows installer, made by the release script as before D-084: `Rasf.exe`, an empty `rasf-settings.json` that turns portable mode on (D-024), and the licence texts. The site offers it under the Windows download, and the guide says how to use it and how to remove it.
+
+- A portable copy is still not updated in place (D-077): it is told about a new version and sent to the download page.
+
+**Why:** users asked for a copy that runs from a folder or a USB stick without installing, and the portable mode was already in the app; only the published file was missing.
 
 ## Milestones
 

@@ -38,6 +38,7 @@ Nothing changes: one branch per issue, merged into `main` with `--no-ff` and `Cl
    | File | For |
    |---|---|
    | `Rasf_<v>_x64-setup.exe` | Windows installer (per user, no administrator rights) |
+   | `Rasf_<v>_x64_portable.zip` | Windows, portable: unzip and run `Rasf.exe` |
    | `Rasf_<v>_aarch64.dmg`, `Rasf_<v>_x64.dmg` | macOS, Apple silicon and Intel |
    | `Rasf_<v>_amd64.deb`, `Rasf_<v>_x86_64.rpm`, `Rasf_<v>_amd64.AppImage` | Linux |
    | `*.app.tar.gz`, `.sig` files, `latest.json` | the app's updater |
@@ -54,7 +55,7 @@ If the workflow fails, fix the cause on `main`, delete the draft release and the
 
 When testers need a version before it is released, or GitHub Actions cannot be used (D-079), the files can be built on one machine. Testers install them by hand; there is no updater in them.
 
-- **Windows:** `npm run desktop:build`. The installer is in `apps/desktop/src-tauri/target/release/bundle/nsis/`.
+- **Windows:** `npm run desktop:build`. The installer is in `apps/desktop/src-tauri/target/release/bundle/nsis/`. For the portable zip, put `rasf-desktop.exe` (renamed `Rasf.exe`), an empty `rasf-settings.json`, `LICENSE.txt` and `apps/desktop/src-tauri/notices/THIRD-PARTY-NOTICES.txt` in one zip.
 - **Linux, in Docker:** once, `docker build -t rasf-linux-build apps/desktop/scripts/linux` (about 2 GB); then `bash apps/desktop/scripts/linux/build.sh <output folder>` builds the last commit into a deb, an rpm and an AppImage (about 15 minutes). If an antivirus inspects secure connections, export its root certificate into `apps/desktop/scripts/linux/certs/` first (see the Dockerfile).
 - **macOS:** only on a Mac or on GitHub Actions.
 
