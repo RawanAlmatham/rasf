@@ -1783,8 +1783,14 @@ kbd {
   min-width: 0;
 }
 
+.own-font-box {
+  position: relative;
+  flex: 0 1 260px;
+  min-width: 0;
+}
+
 .own-font-input {
-  flex: 0 1 220px;
+  width: 100%;
   min-width: 0;
   height: 32px;
   padding: 0 10px;
@@ -1797,6 +1803,60 @@ kbd {
 .own-font-input:focus {
   border-color: var(--accent);
   outline: none;
+}
+
+/* The device's fonts, each written in its own face (D-094). */
+.own-font-list {
+  position: absolute;
+  z-index: 5;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  max-height: 280px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+  list-style: none;
+}
+
+.own-font-list[hidden] {
+  display: none;
+}
+
+.own-font-list li {
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  text-align: start;
+}
+
+.own-font-list li:hover,
+.own-font-list li[aria-selected='true'] {
+  background: var(--chrome-hover);
+}
+
+.own-font-list b {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.own-font-list span {
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .own-font-sample {

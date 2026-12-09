@@ -637,9 +637,11 @@ export function settingsPage(app: App): SettingsView {
     }));
 
   /**
-   * Any font installed on the device, by its name (D-092): typed, or picked
-   * from the fonts the system lists where it lets the page see them. The name
-   * is shown in its own face, with whether the device has it.
+   * Any font installed on the device (D-092, D-094): a field that opens the
+   * list of the device's fonts, each written in its own face, and narrows it
+   * as one types. The list of the Arabic font has only fonts with Arabic
+   * letters. Where no list can be had, the name is typed. The name chosen is
+   * shown in its own face, with whether the device has it.
    */
   const ownFont = (
     key: 'arabicFont' | 'latinFont',
@@ -652,45 +654,139 @@ export function settingsPage(app: App): SettingsView {
       type: 'text',
       class: 'own-font-input',
       id: `set-${key}-own`,
-      list: listId,
+      role: 'combobox',
+      'aria-autocomplete': 'list',
+      'aria-expanded': 'false',
+      'aria-controls': listId,
       spellcheck: 'false',
       autocomplete: 'off',
       dir: 'auto',
       placeholder: m.ownFontPlaceholder,
       'aria-label': `${key === 'arabicFont' ? m.arabicFont : m.latinFont}: ${m.ownFont}`,
     });
-    const list = h('datalist', { id: listId });
+    const list = h('ul', { class: 'own-font-list', id: listId, role: 'listbox', hidden: true });
     const status = h('small', { class: 'own-font-status', id: `set-${key}-own-status` });
     const example = h('span', { class: 'own-font-sample', dir: ltr ? 'ltr' : 'rtl' }, sample);
     const isBundled = (family: string): boolean => bundled.some((font) => font.family === family);
+    const faceOf = (family: string): string => `"${family.replace(/["\\]/g, '')}", var(--f-ui)`;
+
+    /** The device's fonts for this list, read once when first needed. */
+    let families: readonly string[] | undefined;
+    const load = async (): Promise<readonly string[]> => {
+      if (families) return families;
+      const host = app.host.systemFonts;
+      if (host) {
+        const fonts = await host.call(app.host).catch(() => []);
+        // Only the names the window's engine draws by that name: a few fonts
+        // are known to it under other names, and would only fall back.
+        families = fonts
+          .filter((font) => key === 'latinFont' || font.arabic)
+          .map((font) => font.family)
+          .filter((family) => installedFont(family, sample));
+      } else {
+        families = await listLocalFonts();
+      }
+      return families;
+    };
+
+    let shown: string[] = [];
+    let active = -1;
+    const open = (): boolean => !list.hidden;
+    const close = (): void => {
+      list.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      active = -1;
+    };
+    const mark = (index: number): void => {
+      active = index;
+      list.querySelectorAll('[role="option"]').forEach((option, at) => {
+        option.setAttribute('aria-selected', String(at === index));
+        if (at === index) option.scrollIntoView({ block: 'nearest' });
+      });
+      if (index >= 0) input.setAttribute('aria-activedescendant', `${listId}-${String(index)}`);
+      else input.removeAttribute('aria-activedescendant');
+    };
+    const fill = async (): Promise<void> => {
+      const all = await load();
+      const query = input.value.trim().toLocaleLowerCase();
+      shown = all.filter((family) => family.toLocaleLowerCase().includes(query)).slice(0, 400);
+      list.replaceChildren(
+        ...shown.map((family, index) =>
+          h(
+            'li',
+            {
+              role: 'option',
+              id: `${listId}-${String(index)}`,
+              'aria-selected': 'false',
+              'data-family': family,
+              // Chosen on press, before the field loses the keyboard.
+              onmousedown: (event: MouseEvent) => {
+                event.preventDefault();
+                choose(family);
+              },
+            },
+            h('b', { style: `font-family: ${faceOf(family)}`, dir: ltr ? 'ltr' : 'rtl' }, sample),
+            h('span', { dir: 'ltr' }, family),
+          ),
+        ),
+      );
+      const any = shown.length > 0;
+      list.hidden = !any || document.activeElement !== input;
+      input.setAttribute('aria-expanded', String(!list.hidden));
+      mark(-1);
+    };
+
     const show = (family: string): void => {
       const name = family.trim();
-      example.style.fontFamily = name ? `"${name.replace(/["\\]/g, '')}", var(--f-ui)` : '';
+      example.style.fontFamily = name ? faceOf(name) : '';
       example.hidden = name === '';
       status.hidden = name === '';
       const found = name !== '' && installedFont(name, sample);
       status.textContent = found ? m.ownFontFound : m.ownFontMissing;
       status.classList.toggle('missing', !found);
     };
-    const choose = (): void => {
-      const name = input.value.trim();
+    const choose = (family: string): void => {
+      const name = family.trim();
+      input.value = name;
+      close();
       if (name && name !== now()[key]) store.set({ [key]: name });
       show(name);
     };
-    input.addEventListener('change', choose);
-    input.addEventListener('input', () => show(input.value));
-    input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') choose();
+
+    input.addEventListener('focus', () => void fill());
+    input.addEventListener('click', () => {
+      if (!open()) void fill();
     });
-    // The fonts of the device, once, when the field is first used and the system allows it.
-    input.addEventListener(
-      'focus',
-      () =>
-        void listLocalFonts().then((families) => {
-          list.replaceChildren(...families.map((family) => h('option', { value: family })));
-        }),
-      { once: true },
-    );
+    input.addEventListener('input', () => {
+      // Whether the device has it is said for a name chosen, not for half a name.
+      status.hidden = true;
+      void fill();
+    });
+    input.addEventListener('blur', () => {
+      close();
+      // A name typed and left is taken as it is.
+      if (input.value.trim() && input.value.trim() !== now()[key]) choose(input.value);
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!open()) {
+          void fill();
+          return;
+        }
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        mark(Math.max(0, Math.min(shown.length - 1, active + step)));
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        choose(open() && active >= 0 ? (shown[active] ?? input.value) : input.value);
+      } else if (event.key === 'Escape' && open()) {
+        // Closes the list, not the Settings window.
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      }
+    });
     updaters.push(() => {
       const current = now()[key];
       const own = !isBundled(current);
@@ -701,8 +797,12 @@ export function settingsPage(app: App): SettingsView {
       'div',
       { class: 'own-font' },
       h('label', { for: input.id }, m.ownFont),
-      h('div', { class: 'own-font-field', dir: ltr ? 'ltr' : undefined }, input, example),
-      list,
+      h(
+        'div',
+        { class: 'own-font-field', dir: ltr ? 'ltr' : undefined },
+        h('div', { class: 'own-font-box' }, input, list),
+        example,
+      ),
       status,
     );
   };

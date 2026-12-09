@@ -30,6 +30,8 @@ export interface FakeSetup {
   readonly recent?: readonly string[];
   /** Pictures stored beside the files, by their address as a file writes it. */
   readonly pictures?: readonly string[];
+  /** The fonts of the system (D-094); without this the host cannot list them. */
+  readonly systemFonts?: readonly { readonly family: string; readonly arabic: boolean }[];
   /**
    * New versions: without this the fake host cannot look for
    * them, like a build without the release key. `version` is what a look
@@ -105,6 +107,7 @@ export async function installFakeHost(page: Page, setup: FakeSetup = {}): Promis
       write('links', []);
       write('picturesAsked', []);
       write('updateSetup', given.updates ?? null);
+      write('systemFonts', given.systemFonts ?? null);
       write('updateCalls', []);
       store.setItem('fake.installed', '1');
     }
@@ -305,6 +308,8 @@ export async function installFakeHost(page: Page, setup: FakeSetup = {}): Promis
       },
     };
     type UpdateSetup = NonNullable<FakeSetup['updates']>;
+    const systemFonts = read<FakeSetup['systemFonts'] | null>('systemFonts', null);
+    if (systemFonts) Object.assign(host, { systemFonts: () => Promise.resolve(systemFonts) });
     const updateSetup = read<UpdateSetup | null>('updateSetup', null);
     const called = (what: string): void =>
       write('updateCalls', [...read<string[]>('updateCalls', []), what]);

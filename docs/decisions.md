@@ -95,8 +95,9 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-089 | The preview follows typing at once when it can; the caret's bar is faint | Agreed |
 | D-090 | A look for a new version from About is followed under its button | Agreed |
 | D-091 | The portable zip is published again | Agreed |
-| D-092 | A font on this device can be named in Settings | Agreed |
+| D-092 | A font on this device can be named in Settings | Agreed; chosen from a list by D-094 |
 | D-093 | What is new in a version is read inside Rasf | Agreed |
+| D-094 | The fonts of the device are a list to choose from | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -1470,6 +1471,20 @@ Changes D-077 and D-090 for "What's new". It opened the release page on GitHub i
 - Versions before this one read the new `latest.json` as before: they do not use the notes.
 
 **Why:** the user reads what changed, in their language, where they decide to update.
+
+## D-094 The fonts of the device are a list to choose from
+
+Completes D-092: the name of a font no longer has to be known and typed.
+
+- **The desktop app reads the installed fonts** from the system's font folders (`apps/desktop/src-tauri/src/fonts.rs`, with the `fontdb` and `ttf-parser` crates, pure Rust on the three systems). Each family is listed once, with whether one of its faces has the Arabic letter beh. The list is read once per run, away from the window's thread; on Windows it takes well under a tenth of a second.
+- **The field "A font on this device" opens that list** under it, each font written in its own face with its name under it. Typing narrows the list; the arrow keys and Enter choose, a click chooses, Escape closes the list and not Settings. A name typed and left is still taken as it is.
+- **The list of the Arabic font has only fonts with Arabic letters.** The list of the Latin font has every font.
+- **Only names the window's engine draws by that name are offered.** A few fonts are known to the engine under other names (on Windows, for example, "Segoe UI Variable" and "Sitka", which it splits into several families); they would only fall back, so they are left out. Measured on one Windows computer: 188 of 211 families kept.
+- **The web version** has no such list; where the browser lets the page list the fonts (Chromium, after asking the user), those are offered, otherwise the name is typed.
+
+**Why:** a person picks a font by how it looks, not by its exact name; and an Arabic font that has no Arabic letters is no choice at all.
+
+**Tested on Windows and Chromium only (D-028):** `e2e/settings.spec.ts`, the Rust tests in `fonts.rs`. The build on macOS and Linux is checked by the Desktop workflow on GitHub.
 
 ## Milestones
 

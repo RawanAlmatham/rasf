@@ -169,6 +169,11 @@ export interface PageHost extends Host {
   readPicture?(file: HostFile, path: string): Promise<string | undefined>;
   /** New versions: present where the host can look for them (the desktop app). */
   readonly updates?: UpdateHost;
+  /**
+   * The fonts installed on the system, each family once, with whether it has
+   * Arabic letters (D-094). Present where the host can read them (the desktop app).
+   */
+  systemFonts?(): Promise<readonly { readonly family: string; readonly arabic: boolean }[]>;
 }
 
 export interface Sample {

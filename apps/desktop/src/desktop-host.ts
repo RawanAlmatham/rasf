@@ -370,6 +370,13 @@ export class DesktopHost implements Host {
     return `data:${kind};base64,${btoa(binary)}`;
   }
 
+  // --- The fonts of the system (D-094) ------------------------------------------
+
+  /** Read by the Rust side from the system's font folders, once per run. */
+  systemFonts(): Promise<readonly { readonly family: string; readonly arabic: boolean }[]> {
+    return invoke<{ family: string; arabic: boolean }[]>('system_fonts');
+  }
+
   // --- The keyboard's language --------------------------------------------------
 
   /** Read from the system while the window has the focus, before any key is typed. */

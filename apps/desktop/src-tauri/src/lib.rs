@@ -8,6 +8,7 @@
 //! - storage.rs: settings file, portable mode, recent files, window state,
 //!   recovery copies (decision D-024).
 //! - keyboard.rs: the keyboard's language.
+//! - fonts.rs: the fonts installed on the system (D-094).
 //! - outside.rs: opening a link of the Markdown preview, and reading a
 //!   picture stored beside an open file.
 //!
@@ -26,6 +27,7 @@
 //!   RASF_EXIT_WHEN_READY   "1": quit as soon as the page is ready
 
 mod files;
+mod fonts;
 mod keyboard;
 mod outside;
 mod storage;
@@ -463,6 +465,13 @@ fn keyboard_language() -> Option<&'static str> {
     keyboard::keyboard_language()
 }
 
+/// The fonts installed on the system, each family once, with whether it has
+/// Arabic letters. Read from the disk the first time: off the main thread.
+#[tauri::command(async)]
+fn system_fonts() -> Vec<fonts::SystemFont> {
+    fonts::system_fonts().to_vec()
+}
+
 // --- The Markdown preview ------------------------------------------------------
 
 /// Opens a link of the preview in the system's browser or mail program. Only
@@ -652,6 +661,7 @@ pub fn run() {
             list_recovery,
             read_recovery,
             keyboard_language,
+            system_fonts,
             open_link,
             read_picture,
             close_window,
