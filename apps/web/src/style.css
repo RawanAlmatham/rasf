@@ -2187,15 +2187,21 @@ kbd {
 /* Looking for a new version: a clear button with room around it, and what
    the look finds right under it (no spinner: no animation past a blink). */
 #set-check-updates {
-  height: 36px;
   margin-top: 22px;
+}
+
+/* The main action of a page of Settings: room around it and the accent colour. */
+#set-check-updates,
+.button.page-action {
+  height: 36px;
   padding: 0 20px;
   border-color: color-mix(in srgb, var(--accent) 55%, var(--faint));
   color: var(--accent);
   font-size: 0.98rem;
 }
 
-#set-check-updates:hover:not(:disabled) {
+#set-check-updates:hover:not(:disabled),
+.button.page-action:hover {
   background: color-mix(in srgb, var(--accent) 9%, transparent);
 }
 

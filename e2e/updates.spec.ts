@@ -258,7 +258,7 @@ test.describe('New versions', () => {
     await expect(page.locator('#set-help-guide')).toHaveText('دليل المستخدم الكامل');
     await page.locator('#set-help-guide').click();
     expect(await page.evaluate(() => window.fake.links())).toEqual([
-      'https://github.com/qunaieer/rasf/blob/main/docs/guide/ar.md',
+      'https://qunaieer.github.io/rasf/guide/',
     ]);
   });
 

@@ -98,6 +98,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-092 | A font on this device can be named in Settings | Agreed; chosen from a list by D-094 |
 | D-093 | What is new in a version is read inside Rasf | Agreed |
 | D-094 | The fonts of the device are a list to choose from | Agreed |
+| D-095 | The full guide opens the guide page of the site | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -1485,6 +1486,15 @@ Completes D-092: the name of a font no longer has to be known and typed.
 **Why:** a person picks a font by how it looks, not by its exact name; and an Arabic font that has no Arabic letters is no choice at all.
 
 **Tested on Windows and Chromium only (D-028):** `e2e/settings.spec.ts`, the Rust tests in `fonts.rs`. The build on macOS and Linux is checked by the Desktop workflow on GitHub.
+
+## D-095 The full guide opens the guide page of the site
+
+"The full user guide" in Settings > Help opened the guide's Markdown file on GitHub. It now opens the guide page of the site, in the language of the window (`guide/` for Arabic, `en/guide/` for English), in the system's browser.
+
+- **The address is the repository's Pages address** (`qunaieer.github.io/rasf/…`), which GitHub sends on to the site wherever it is published. The rule of D-048 stands: the project's domain name is not in the code.
+- **The button looks like the main action of a page of Settings,** as "Look for a new version" in About (D-090): room around it and the accent colour.
+
+**Why:** the site's guide is the one written for readers, with its pictures and its layout; the Markdown file on GitHub is the source.
 
 ## Milestones
 

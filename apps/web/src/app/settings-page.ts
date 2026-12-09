@@ -50,8 +50,13 @@ export const SECTIONS = [
 export type Section = (typeof SECTIONS)[number];
 
 /** The user guide in the repository, in the language of the window (docs/guide). */
+/**
+ * The guide page of the site, in the language of the window (D-095). The
+ * site is reached through the repository's Pages address, which leads to it
+ * wherever it is published: the project's domain name is not in the code.
+ */
 export const guideAddress = (language: 'ar' | 'en'): string =>
-  `https://github.com/qunaieer/rasf/blob/main/docs/guide/${language}.md`;
+  `https://qunaieer.github.io/rasf/${language === 'ar' ? '' : 'en/'}guide/`;
 
 /** The sections that are not settings: they have no example and nothing to reset. */
 const PAGES: readonly Section[] = ['help', 'about'];
@@ -1113,7 +1118,7 @@ export function settingsPage(app: App): SettingsView {
         'button',
         {
           type: 'button',
-          class: 'button',
+          class: 'button page-action',
           id: 'set-help-guide',
           onclick: () => {
             const address = guideAddress(app.host.getLanguage());
