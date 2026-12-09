@@ -163,9 +163,14 @@ function finish(dir, tag) {
   ];
   const missing = expected.filter((p) => !(p in platforms));
   if (missing.length) throw new Error(`No updater part for ${missing.join(', ')}`);
+  // The notes themselves (both languages), so the app can show what is new
+  // without leaving it (D-093); the link when there are none.
+  const notesFile = join(root, 'docs/releases', `${tag.replace(/^v/, '')}.md`);
   const latest = {
     version: tag.replace(/^v/, ''),
-    notes: `https://github.com/${REPOSITORY}/releases/tag/${tag}`,
+    notes: existsSync(notesFile)
+      ? readFileSync(notesFile, 'utf8')
+      : `https://github.com/${REPOSITORY}/releases/tag/${tag}`,
     pub_date: new Date().toISOString(),
     platforms,
   };

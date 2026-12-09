@@ -96,6 +96,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-090 | A look for a new version from About is followed under its button | Agreed |
 | D-091 | The portable zip is published again | Agreed |
 | D-092 | A font on this device can be named in Settings | Agreed |
+| D-093 | What is new in a version is read inside Rasf | Agreed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -1458,6 +1459,17 @@ Changes one point of D-073, which had removed the field for another font. The se
 **Why:** users asked for their own fonts, and the editor already drew any installed font; only the way to choose it was missing.
 
 **Tested on Windows and Chromium only (D-028):** `e2e/settings.spec.ts`.
+
+## D-093 What is new in a version is read inside Rasf
+
+Changes D-077 and D-090 for "What's new". It opened the release page on GitHub in the browser: outside the app, English first, with many file names that do not matter to someone who only wants to update.
+
+- **`latest.json` carries the release notes** (`docs/releases/<version>.md`, both languages), not a link to them; the release script puts them there. A version without notes keeps the link.
+- **The panel under "Look for a new version"** in Settings > About shows, with the new version, its summary line and its list of changes in the language of the window. Bold and code are drawn as such; nothing in the notes is turned into HTML. The second button is then **Details**, which opens the full release page.
+- **"What's new" in the bar over the file** opens that panel in Settings, where "Update and restart" is beside the notes.
+- Versions before this one read the new `latest.json` as before: they do not use the notes.
+
+**Why:** the user reads what changed, in their language, where they decide to update.
 
 ## Milestones
 

@@ -506,6 +506,7 @@ export const en = {
     readyPortable:
       'A new version of Rasf is out: {version}. A portable copy is not updated in place.',
     whatsNew: "What's new",
+    details: 'Details',
     install: 'Update and restart',
     download: 'Download page',
     later: 'Later',

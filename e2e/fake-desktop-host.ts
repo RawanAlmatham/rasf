@@ -40,6 +40,8 @@ export interface FakeSetup {
     readonly portable?: boolean;
     readonly failCheck?: boolean;
     readonly failInstall?: boolean;
+    /** The release notes the look finds; a word that is not notes when absent. */
+    readonly notes?: string;
   };
 }
 
@@ -314,7 +316,9 @@ export async function installFakeHost(page: Page, setup: FakeSetup = {}): Promis
             called('check');
             if (updateSetup.failCheck) return Promise.reject(new Error('offline'));
             return Promise.resolve(
-              updateSetup.version ? { version: updateSetup.version, notes: 'Notes' } : undefined,
+              updateSetup.version
+                ? { version: updateSetup.version, notes: updateSetup.notes ?? 'Notes' }
+                : undefined,
             );
           },
           install: () => {

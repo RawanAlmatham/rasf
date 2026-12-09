@@ -145,7 +145,7 @@ In Markdown files the **preview** shows beside the source, and the two scroll to
 
 Open **Settings** from the strip. It has the themes (five, light and dark), the Arabic and Latin fonts and their sizes, a colour for each kind of text, and the direction and editing settings, with a **live example** that follows every change.
 
-**Updates:** if you allow Rasf to look for new versions, it looks at most once every three days and sends nothing about you or your files. When there is a new version, a bar appears over the file: **What's new**, **Update and restart**, **Later**. Nothing is installed without your word, and if an update fails your version stays as it is. A portable copy is never updated in place: Rasf tells you about the new version and opens the download page. You can look at any time from **Settings > About Rasf**.
+**Updates:** if you allow Rasf to look for new versions, it looks at most once every three days and sends nothing about you or your files. When there is a new version, a bar appears over the file: **What's new** (the changes of that version, shown in **Settings > About Rasf**), **Update and restart**, **Later**. Nothing is installed without your word, and if an update fails your version stays as it is. A portable copy is never updated in place: Rasf tells you about the new version and opens the download page. You can look at any time from **Settings > About Rasf**, and update from there.
 
 ## Useful shortcuts
 

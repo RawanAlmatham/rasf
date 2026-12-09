@@ -188,6 +188,51 @@ test.describe('New versions', () => {
     expect(await page.evaluate(() => window.fake.updateCalls())).toEqual(['check', 'install']);
   });
 
+  test("the notes of a new version are read in About, in the window's language (D-093)", async ({
+    page,
+  }) => {
+    const notes = [
+      '**A new test version: quicker preview.** Text.',
+      '',
+      '**نسخة تجريبية جديدة: معاينة أسرع.** نص.',
+      '',
+      '## English',
+      '',
+      '- **The preview** follows typing.',
+      '- `latest.json` carries the notes.',
+      '',
+      '## العربية',
+      '',
+      '- **المعاينة** تتبع الكتابة.',
+      '- الملاحظات داخل `latest.json`.',
+      '',
+      '**Not signed:** a note after the lists.',
+    ].join('\n');
+    await start(page, { version: '1.0.1', notes });
+    await page.locator('#first-run .first-run-choice[data-language="ar"]').click();
+    await page.locator('#first-run-updates-yes').click();
+    // "What's new" in the bar opens the notes in About, not the browser.
+    await expect(page.locator('#update-news')).toHaveText('ما الجديد');
+    await page.locator('#update-news').click();
+    const panel = page.locator('#set-update-notes');
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('.update-notes-summary')).toHaveText(
+      'نسخة تجريبية جديدة: معاينة أسرع.',
+    );
+    await expect(panel.locator('li')).toHaveText([
+      'المعاينة تتبع الكتابة.',
+      'الملاحظات داخل latest.json.',
+    ]);
+    await expect(panel.locator('li b').first()).toHaveText('المعاينة');
+    expect(await page.evaluate(() => window.fake.links())).toEqual([]);
+    // "Details" opens the full page.
+    await expect(page.locator('#set-update-news')).toHaveText('التفاصيل');
+    await page.locator('#set-update-news').click();
+    expect(await page.evaluate(() => window.fake.links())).toEqual([
+      'https://github.com/qunaieer/rasf/releases/latest',
+    ]);
+  });
+
   test('a new version found in About is announced in the bar once Settings closes', async ({
     page,
   }) => {

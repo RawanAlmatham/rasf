@@ -18,6 +18,7 @@
 
 import type { App } from './app.ts';
 import { h } from './dom.ts';
+import { readReleaseNotes, type NotePiece } from './release-notes.ts';
 
 /** What the host says about a newer version. */
 export interface AvailableVersion {
@@ -65,6 +66,17 @@ function withVersion(element: HTMLElement, template: string, version: string): v
   );
 }
 
+/** A line of the notes as text, with bold and code drawn as such; never as HTML. */
+function drawn(pieces: readonly NotePiece[]): (string | HTMLElement)[] {
+  return pieces.map((piece) =>
+    piece.kind === 'bold'
+      ? h('b', {}, piece.text)
+      : piece.kind === 'code'
+        ? h('code', { dir: 'ltr' }, piece.text)
+        : piece.text,
+  );
+}
+
 export class UpdateFlow {
   /** The bar over the file. */
   readonly element: HTMLElement;
@@ -80,6 +92,7 @@ export class UpdateFlow {
   readonly #panelActions: HTMLElement;
   readonly #panelInstall: HTMLButtonElement;
   readonly #panelNews: HTMLButtonElement;
+  readonly #panelNotes: HTMLElement;
   #support: { readonly check: boolean; readonly install: boolean } | undefined;
   #found: AvailableVersion | undefined;
   #state: State = 'hidden';
@@ -104,6 +117,7 @@ export class UpdateFlow {
       id: 'set-update-news',
       onclick: () => this.#openReleases(),
     });
+    this.#panelNotes = h('div', { class: 'update-notes', id: 'set-update-notes', hidden: true });
     this.#panelActions = h(
       'div',
       { class: 'update-panel-actions' },
@@ -114,6 +128,7 @@ export class UpdateFlow {
       'div',
       { class: 'update-panel', id: 'set-update', role: 'status', hidden: true },
       h('p', { class: 'update-panel-line' }, this.#panelMark, this.#panelText),
+      this.#panelNotes,
       this.#panelActions,
     );
     this.#text = h('span', { id: 'update-text' });
@@ -121,7 +136,7 @@ export class UpdateFlow {
       type: 'button',
       class: 'button',
       id: 'update-news',
-      onclick: () => this.#openReleases(),
+      onclick: () => this.#showNews(),
     });
     this.#install = h('button', {
       type: 'button',
@@ -246,7 +261,35 @@ export class UpdateFlow {
     this.#panelActions.hidden = state !== 'found';
     if (this.checkButton) this.checkButton.disabled = this.busy;
     this.#panelInstall.textContent = installable ? m.install : m.download;
-    this.#panelNews.textContent = m.whatsNew;
+    // The changes of the new version, in the window's language (D-093); the
+    // button then opens the full page, as "Details".
+    const notes = state === 'found' ? this.#notes() : undefined;
+    this.#panelNotes.hidden = !notes;
+    this.#panelNotes.replaceChildren(
+      ...(notes?.summary
+        ? [h('p', { class: 'update-notes-summary' }, ...drawn(notes.summary))]
+        : []),
+      ...(notes?.items.length
+        ? [h('ul', {}, ...notes.items.map((item) => h('li', {}, ...drawn(item))))]
+        : []),
+    );
+    this.#panelNews.textContent = notes ? m.details : m.whatsNew;
+  }
+
+  /** The notes of the version found, read for the window's language. */
+  #notes(): ReturnType<typeof readReleaseNotes> {
+    return readReleaseNotes(this.#found?.notes, this.#app.host.getLanguage());
+  }
+
+  /** "What's new" in the bar: the notes in About when there are some, else the release page. */
+  #showNews(): void {
+    if (!this.#notes()) {
+      this.#openReleases();
+      return;
+    }
+    this.#place = 'settings';
+    this.#app.showSettings('about');
+    this.render();
   }
 
   #openReleases(): void {

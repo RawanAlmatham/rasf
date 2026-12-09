@@ -493,6 +493,7 @@ export const ar: Messages = {
     ready: 'إصدار جديد من رصف جاهز: {version}',
     readyPortable: 'صدر إصدار جديد من رصف: {version}. النسخة المحمولة لا تُحدَّث من داخلها.',
     whatsNew: 'ما الجديد',
+    details: 'التفاصيل',
     install: 'حدّث وأعد التشغيل',
     download: 'صفحة التنزيل',
     later: 'لاحقاً',

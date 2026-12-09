@@ -404,6 +404,7 @@ Rules (docs/design.md, decision D-038): plain and short; the same thing has the 
 | `updates.ready` | A new version of Rasf is ready: {version} | إصدار جديد من رصف جاهز: {version} |
 | `updates.readyPortable` | A new version of Rasf is out: {version}. A portable copy is not updated in place. | صدر إصدار جديد من رصف: {version}. النسخة المحمولة لا تُحدَّث من داخلها. |
 | `updates.whatsNew` | What's new | ما الجديد |
+| `updates.details` | Details | التفاصيل |
 | `updates.install` | Update and restart | حدّث وأعد التشغيل |
 | `updates.download` | Download page | صفحة التنزيل |
 | `updates.later` | Later | لاحقاً |

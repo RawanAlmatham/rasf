@@ -30,7 +30,7 @@ Nothing changes: one branch per issue, merged into `main` with `--no-ff` and `Cl
    gh issue list --repo qunaieer/rasf --state closed --search "closed:>YYYY-MM-DD" --limit 200
    ```
 
-   Short: what is new, what is fixed, anything the user must know. The notes are the body of the GitHub release.
+   Short: what is new, what is fixed, anything the user must know. The notes are the body of the GitHub release, and go into `latest.json` too: the app shows the list of the window's language in Settings > About before updating (D-093), so keep the summary line in bold and the changes as a list under `## English` and `## العربية`.
 3. **The version.** Change `"version"` in the root `package.json`, run `npm install` (it writes the lock file), and commit both with the notes on `main`: `Release 1.1.0`.
 4. **The tag.** `git tag v1.1.0` on that commit, then `git push origin main v1.1.0`.
 5. **The Release workflow** (`.github/workflows/release.yml`) starts on the tag. It checks that the tag matches the version and that the notes exist, builds on the three systems, and puts everything in a **draft** release:
