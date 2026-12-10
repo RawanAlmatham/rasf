@@ -1,0 +1,11 @@
+{
+  "description": "Edit Arabic inside JSON, XML, YAML and Markdown without breaking the structure of the file: each piece of text reads in its own direction, on the screen only.",
+  "editorName": "Rasf",
+  "category": "Rasf",
+  "open": "Open in Rasf",
+  "directionLeft": "Direction: Left",
+  "directionAuto": "Direction: Auto",
+  "directionRight": "Direction: Right",
+  "toggleFields": "Fields View: On or Off",
+  "toggleInvisibles": "Invisible Characters: Show or Hide"
+}

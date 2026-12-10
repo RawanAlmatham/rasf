@@ -47,6 +47,12 @@ describe('restricted libraries', () => {
     expect(checkSpecifier('packages/editor', '@tauri-apps/api')).toHaveLength(1);
   });
 
+  it('allows the VS Code API only in apps/vscode', () => {
+    expect(checkSpecifier('apps/vscode', 'vscode')).toEqual([]);
+    expect(checkSpecifier('apps/web', 'vscode')).toHaveLength(1);
+    expect(checkSpecifier('packages/editor', 'vscode')).toHaveLength(1);
+  });
+
   it('keeps Node built-ins out of core and formats source', () => {
     expect(checkSpecifier('packages/core', 'node:fs')).toHaveLength(1);
     expect(checkSpecifier('packages/formats', 'path')).toHaveLength(1);

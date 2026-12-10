@@ -1,0 +1,144 @@
+{
+  "name": "rasf",
+  "displayName": "Rasf · رصف",
+  "version": "0.0.0",
+  "private": true,
+  "description": "%description%",
+  "license": "MIT",
+  "publisher": "qunaieer",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qunaieer/rasf"
+  },
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "arabic",
+    "rtl",
+    "bidi",
+    "عربي"
+  ],
+  "activationEvents": [],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "rasf.editor",
+        "displayName": "%editorName%",
+        "priority": "option",
+        "selector": [
+          {
+            "filenamePattern": "*.json"
+          },
+          {
+            "filenamePattern": "*.jsonc"
+          },
+          {
+            "filenamePattern": "*.xml"
+          },
+          {
+            "filenamePattern": "*.svg"
+          },
+          {
+            "filenamePattern": "*.yaml"
+          },
+          {
+            "filenamePattern": "*.yml"
+          },
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          },
+          {
+            "filenamePattern": "*.txt"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "rasf.open",
+        "title": "%open%",
+        "category": "%category%",
+        "icon": "$(symbol-text)"
+      },
+      {
+        "command": "rasf.directionLeft",
+        "title": "%directionLeft%",
+        "category": "%category%"
+      },
+      {
+        "command": "rasf.directionAuto",
+        "title": "%directionAuto%",
+        "category": "%category%"
+      },
+      {
+        "command": "rasf.directionRight",
+        "title": "%directionRight%",
+        "category": "%category%"
+      },
+      {
+        "command": "rasf.toggleFields",
+        "title": "%toggleFields%",
+        "category": "%category%"
+      },
+      {
+        "command": "rasf.toggleInvisibles",
+        "title": "%toggleInvisibles%",
+        "category": "%category%"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "rasf.open",
+          "when": "!activeCustomEditorId && resourceExtname =~ /^\\.(json|jsonc|xml|svg|ya?ml|md|markdown|txt)$/",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "rasf.directionLeft",
+          "when": "activeCustomEditorId == rasf.editor"
+        },
+        {
+          "command": "rasf.directionAuto",
+          "when": "activeCustomEditorId == rasf.editor"
+        },
+        {
+          "command": "rasf.directionRight",
+          "when": "activeCustomEditorId == rasf.editor"
+        },
+        {
+          "command": "rasf.toggleFields",
+          "when": "activeCustomEditorId == rasf.editor"
+        },
+        {
+          "command": "rasf.toggleInvisibles",
+          "when": "activeCustomEditorId == rasf.editor"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p test/tsconfig.json",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && vite build && vite build -c vite.extension.config.ts",
+    "package": "npm run build && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out dist/rasf.vsix"
+  },
+  "dependencies": {
+    "@fontsource/geist-mono": "5.3.0",
+    "@fontsource/ibm-plex-sans-arabic": "5.3.0",
+    "@rasf/editor": "0.0.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.95.0"
+  }
+}

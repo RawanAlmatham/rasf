@@ -1,0 +1,11 @@
+{
+  "description": "حرّر العربية داخل ملفات JSON وXML وYAML وMarkdown دون الإخلال ببنيتها: كل نص يُقرأ في اتجاهه، على الشاشة فقط.",
+  "editorName": "رصف",
+  "category": "رصف",
+  "open": "افتح في رصف",
+  "directionLeft": "الاتجاه: يسار",
+  "directionAuto": "الاتجاه: تلقائي",
+  "directionRight": "الاتجاه: يمين",
+  "toggleFields": "الحقول: تشغيل أو إيقاف",
+  "toggleInvisibles": "المحارف المخفية: إظهار أو إخفاء"
+}

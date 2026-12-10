@@ -21,6 +21,7 @@ export const LAYERS = {
   'packages/editor': 2,
   'apps/web': 3,
   'apps/desktop': 3,
+  'apps/vscode': 3,
 };
 
 /** Package name of each workspace folder. */
@@ -30,6 +31,7 @@ export const PACKAGE_NAMES = {
   'packages/editor': '@rasf/editor',
   'apps/web': '@rasf/web',
   'apps/desktop': '@rasf/desktop',
+  'apps/vscode': 'rasf',
 };
 
 const RESTRICTED = [
@@ -39,6 +41,7 @@ const RESTRICTED = [
     what: 'CodeMirror',
   },
   { test: (s) => s.startsWith('@tauri-apps/'), only: 'apps/desktop', what: 'Tauri' },
+  { test: (s) => s === 'vscode', only: 'apps/vscode', what: 'The VS Code API' },
 ];
 
 const NO_NODE_BUILTINS = new Set(['packages/core', 'packages/formats']);

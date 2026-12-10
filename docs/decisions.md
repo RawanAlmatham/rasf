@@ -99,6 +99,7 @@ Decisions agreed for Rasf, with the reason for each. Add new decisions at the en
 | D-093 | What is new in a version is read inside Rasf | Agreed |
 | D-094 | The fonts of the device are a list to choose from | Agreed |
 | D-095 | The full guide opens the guide page of the site | Agreed |
+| D-096 | The VS Code extension is a custom text editor; VS Code keeps the file | Proposed |
 
 ## D-001 Web technologies, TypeScript
 
@@ -1495,6 +1496,20 @@ Completes D-092: the name of a font no longer has to be known and typed.
 - **The button looks like the main action of a page of Settings,** as "Look for a new version" in About (D-090): room around it and the accent colour.
 
 **Why:** the site's guide is the one written for readers, with its pictures and its layout; the Markdown file on GitHub is the source.
+
+## D-096 The VS Code extension is a custom text editor; VS Code keeps the file
+
+The third product of D-005. **Open in Rasf** (or **Reopen Editor With… > Rasf**) shows a JSON, XML, YAML, Markdown or text file in a page inside the VS Code tab. The page runs `packages/editor` with a host of its own (`apps/vscode/src/webview/vscode-host.ts`); the extension is the only package that imports the VS Code API.
+
+- **VS Code keeps the file.** Its text document is the one copy that is read and saved, with its encoding, its line endings and its unsaved mark. Rasf's own reading and writing of bytes (`@rasf/core`) is not used here: the page is given the text.
+- **VS Code keeps the undo history.** Each change made in the page goes back as one replaced range, in lines and columns, so Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z work as in any VS Code editor. The editor leaves those keys alone (`undoKeys: false`), and the page turns away the browser's own undo.
+- **One text, two sides.** Each change carries the version of the document it was made from; a change from an older version is not applied, and the page is sent the whole text instead. A change made in VS Code (undo, another editor of the same file, a formatter) is sent to the page, which replaces only the stretch that differs.
+- **Commands, not a strip:** the direction, the Fields view and the invisible characters are commands of the Command Palette, in English and Arabic. The rest of the window (tabs, search, settings) is VS Code's.
+- **Fonts:** IBM Plex Sans Arabic and Geist Mono are shipped with the extension; the size follows `editor.fontSize`. Colours are Rasf's, light or dark as VS Code's theme is.
+
+**Why:** a custom text editor is the kind VS Code offers for a different view of a text file. Saving, undo, hot exit, Git changes and Live Share then work as with any text file, with nothing of Rasf's own to keep in step. A custom editor that holds the bytes itself would keep Rasf's byte-exact rules but would have to rebuild undo and saving inside VS Code.
+
+**Not yet:** publishing to the Marketplace and Open VSX (an account and a token), and checking it in the real VS Code on the three systems.
 
 ## Milestones
 
