@@ -13,7 +13,8 @@
     "packages/formats",
     "packages/editor",
     "apps/web",
-    "apps/desktop"
+    "apps/desktop",
+    "apps/vscode"
   ],
   "scripts": {
     "postinstall": "node scripts/patch-dependencies.mjs",
@@ -35,6 +36,8 @@
     "screenshots": "node scripts/screenshots.mjs",
     "desktop:dev": "npm run app:dev -w @rasf/desktop",
     "desktop:build": "npm run app:build -w @rasf/desktop",
+    "vscode:build": "npm run build -w rasf",
+    "vscode:package": "npm run package -w rasf",
     "fixtures:large": "node scripts/fixtures/generate-large.mjs",
     "speed": "node scripts/speed/measure.mjs",
     "speed:work": "node scripts/speed/work.mjs",

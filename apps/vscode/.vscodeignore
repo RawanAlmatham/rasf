@@ -1,0 +1,10 @@
+# Only the built extension, its page and its icon go into the package.
+**
+!dist/extension.cjs
+!dist/webview/**
+!media/**
+!package.json
+!package.nls.json
+!package.nls.ar.json
+!README.md
+!LICENSE

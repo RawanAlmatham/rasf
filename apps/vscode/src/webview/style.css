@@ -1,0 +1,16 @@
+/* The editor fills the tab. Its colours are Rasf's, light or dark as VS Code is. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+#editor {
+  height: 100%;
+}
+
+#editor > .cm-editor {
+  height: 100%;
+}

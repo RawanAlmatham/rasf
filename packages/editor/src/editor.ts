@@ -175,6 +175,12 @@ export interface EditorOptions {
    */
   readonly fieldsView?: boolean;
   /**
+   * False when the host undoes and redoes itself (a VS Code editor, which
+   * keeps the undo history of the file): the editor then leaves Ctrl+Z, Ctrl+Y
+   * and Ctrl+Shift+Z to it. Default true.
+   */
+  readonly undoKeys?: boolean;
+  /**
    * The words written beside the line the caret is on about each thing
    * flagged there (decision D-041). Without it, only the tint and the sign show.
    */
@@ -282,6 +288,7 @@ export class RasfEditor {
   #typingLanguage: TypingLanguage;
   #caretFlag: boolean;
   #fieldsView: boolean;
+  readonly #undoKeys: boolean;
   #fontsReady: Promise<void> = Promise.resolve();
 
   constructor(options: EditorOptions) {
@@ -301,6 +308,7 @@ export class RasfEditor {
     this.#typingLanguage = options.typingLanguage ?? 'caret';
     this.#caretFlag = options.caretFlag ?? true;
     this.#fieldsView = options.fieldsView ?? false;
+    this.#undoKeys = options.undoKeys ?? true;
     this.#flagNote = options.flagNote;
 
     // The @font-face rules must be in a style sheet of the page itself.
@@ -1407,11 +1415,15 @@ export class RasfEditor {
       // Redo is Ctrl+Y on Windows and Cmd+Shift+Z on macOS; both work everywhere.
       // Tab indents; Escape and then Tab moves the focus out (CodeMirror's own rule).
       keymap.of([
-        { key: 'Mod-Shift-z', run: redo, preventDefault: true },
-        { key: 'Mod-y', run: redo, preventDefault: true },
+        ...(this.#undoKeys
+          ? [
+              { key: 'Mod-Shift-z', run: redo, preventDefault: true },
+              { key: 'Mod-y', run: redo, preventDefault: true },
+            ]
+          : []),
         indentWithTab,
         ...defaultKeymap,
-        ...historyKeymap,
+        ...(this.#undoKeys ? historyKeymap : []),
       ]),
       EditorView.contentAttributes.of({
         spellcheck: 'false',

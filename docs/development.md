@@ -10,6 +10,7 @@ packages/formats   one module per file format
 packages/editor    the editing surface (CodeMirror 6 adapter)
 apps/desktop       desktop app (Tauri 2)
 apps/web           the window (tabs, tools, settings); also runs in a browser and is the test harness
+apps/vscode        VS Code extension: one file in Rasf, inside a VS Code tab
 fixtures/          Arabic and mixed-direction test files
 docs/              decisions and background
 ```
@@ -71,4 +72,15 @@ npm run desktop:build  # release build and installer
 The installer is written to `apps/desktop/src-tauri/target/release/bundle/`. The `target` folder grows to several gigabytes; keep it out of any folder-sync tool.
 
 `node apps/desktop/scripts/measure-start.mjs` measures the start time of the release build. The Desktop workflow, started by hand from the Actions tab, builds the app on Windows, macOS and Linux and keeps the installers, window screenshots and start times as artifacts. During development the app is checked on Windows only (decision D-021).
+
+## The VS Code extension
+
+`apps/vscode` opens a file of VS Code in Rasf: **Open in Rasf** on a JSON, XML, YAML, Markdown or text file, or **Reopen Editor With… > Rasf**. It is a custom text editor (decision D-096): VS Code keeps the file, its saving and its undo history; a page inside the tab runs `packages/editor` and sends back each change made there.
+
+```sh
+npm run vscode:build     # dist/extension.cjs and the page in dist/webview
+npm run vscode:package   # dist/rasf.vsix, to install with "Extensions: Install from VSIX…"
+```
+
+To try it while changing it, open `apps/vscode` in VS Code and press F5 after a build: it starts a second VS Code with the extension in it. `e2e/vscode-page.spec.ts` tests the page in a browser with a stand-in for VS Code; `apps/vscode/test` tests how the two sides keep one text.
 
